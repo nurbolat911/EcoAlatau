@@ -94,5 +94,32 @@ details.card summary { cursor: pointer; display: flex; justify-content: space-be
 .band-unhealthy .aqi-dot { background: #d9362b; }
 .band-very_unhealthy .aqi-dot { background: #8a3f98; }
 .band-hazardous .aqi-dot { background: #7a1f2b; }
-footer { padding-bottom: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
+/* Chat assistant */
+.chat-fab {
+  position: fixed; right: 16px; bottom: 16px; z-index: 20;
+  padding: 12px 18px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--accent-fg); font: inherit; font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); cursor: pointer;
+}
+.chat-panel {
+  position: fixed; right: 16px; bottom: 16px; z-index: 30;
+  width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100dvh - 32px));
+  display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.chat-panel[hidden], .chat-fab[hidden] { display: none; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; }
+.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.msg { max-width: 88%; padding: 8px 12px; border-radius: 14px; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-fg); }
+.msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+.msg .btn.small { margin-top: 4px; }
+.chat-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.chat-chips.inline { flex-wrap: wrap; overflow: visible; }
+.chip { flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; min-width: 0; padding: 10px; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.chat-note { margin: 0; }
+footer { padding-bottom: 88px; border-top: 1px solid var(--line); padding-top: 16px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

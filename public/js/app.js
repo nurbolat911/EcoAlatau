@@ -4,6 +4,7 @@ import { searchCards } from "./search.js";
 import { upcomingEvents } from "./events.js";
 import { aqiBand, loadAqi } from "./air.js";
 import { LANGS, LANG_LABELS, formatDate, pick, resolveLang, t } from "./i18n.js";
+import { answer as chatAnswer } from "./chat.js";
 
 // ---------- helpers ----------
 // DOM is built with textContent only (never innerHTML) so data files cannot inject markup.
@@ -202,9 +203,15 @@ function wikiCard(c) {
   }
   body.append(fb);
 
-  const el = h("details", { class: "card" }, h("summary", {}, h("strong", {}, pick(c, "item", state.lang)), h("span", { class: "tag" }, pick(c, "bin", state.lang))), body);
+  const el = h(
+    "details",
+    { class: "card", "data-id": c.id },
+    h("summary", {}, h("strong", {}, pick(c, "item", state.lang)), h("span", { class: "tag" }, pick(c, "bin", state.lang))),
+    body,
+  );
   el.addEventListener("toggle", () => {
-    if (el.open) track("wiki", "card_open", { card_id: c.id });
+    if (el.open) track("wiki", "card_open", { card_id: c.id, from: wiki.openSource ?? "wiki" });
+    wiki.openSource = null;
   });
   return el;
 }
@@ -361,6 +368,169 @@ async function loadEvents() {
   renderEvents();
 }
 
+// ---------- Chat assistant ----------
+// Rule-based (see chat.js): answers only from the guide. Messages are stored as data and re-rendered,
+// so switching language translates the whole conversation.
+const chat = { open: false, messages: [], rated: new Set(), seq: 0 };
+
+function setupChat() {
+  chat.fab = h("button", { type: "button", class: "chat-fab", "aria-haspopup": "dialog", onclick: () => toggleChat(true) });
+  chat.title = h("strong", { id: "chat-title" });
+  chat.closeBtn = h("button", { type: "button", class: "icon-btn", onclick: () => toggleChat(false) }, "×");
+  chat.log = h("div", { class: "chat-log", "aria-live": "polite" });
+  chat.chips = h("div", { class: "chat-chips" });
+  chat.input = h("input", { type: "text", autocomplete: "off", maxlength: "200", id: "chat-q" });
+  chat.send = h("button", { type: "submit", class: "btn primary small" });
+  const form = h(
+    "form",
+    {
+      class: "chat-form",
+      onsubmit: (e) => {
+        e.preventDefault();
+        ask(chat.input.value, "typed");
+      },
+    },
+    chat.input,
+    chat.send,
+  );
+  chat.note = h("p", { class: "muted small chat-note" });
+  chat.panel = h(
+    "div",
+    { class: "chat-panel", role: "dialog", "aria-labelledby": "chat-title", hidden: true },
+    h("div", { class: "chat-head" }, chat.title, chat.closeBtn),
+    chat.log,
+    chat.chips,
+    form,
+    chat.note,
+  );
+  document.body.append(chat.fab, chat.panel);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && chat.open) toggleChat(false);
+  });
+}
+
+function toggleChat(open) {
+  chat.open = open;
+  chat.panel.hidden = !open;
+  chat.fab.hidden = open;
+  if (open) {
+    track("chat", "open");
+    if (!chat.messages.length) chat.messages.push({ id: ++chat.seq, from: "bot", kind: "help", cardIds: [] });
+    renderChat();
+    chat.input.focus();
+  } else {
+    chat.fab.focus();
+  }
+}
+
+function ask(text, via) {
+  const q = String(text ?? "").trim().slice(0, 200);
+  if (!q) return;
+  const res = chatAnswer(state.cards ?? [], q);
+  chat.messages.push({ id: ++chat.seq, from: "user", text: q }, { id: ++chat.seq, from: "bot", kind: res.kind, cardIds: res.cards.map((c) => c.id) });
+  track("chat", "question", { query: q, answer: res.kind, card_id: res.cards[0]?.id, via });
+  chat.input.value = "";
+  renderChat();
+}
+
+function openWikiCard(id) {
+  toggleChat(false);
+  state.query = "";
+  wiki.input.value = "";
+  renderWikiList();
+  const el = wiki.list.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  if (!el) return;
+  wiki.openSource = "chat";
+  el.open = true;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function jumpTo(sectionId) {
+  toggleChat(false);
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function chatSource(c) {
+  return h("p", { class: "muted small" }, `${tr("source")}: `, h("a", { href: safeUrl(c.source.url), target: "_blank", rel: "noopener noreferrer" }, c.source.title));
+}
+
+function relatedChips(cards) {
+  return h(
+    "div",
+    { class: "chat-chips inline" },
+    cards.map((c) => h("button", { type: "button", class: "chip", onclick: () => ask(pick(c, "item", state.lang), "related") }, pick(c, "item", state.lang))),
+  );
+}
+
+function feedbackRow(m, card) {
+  if (chat.rated.has(m.id)) return h("p", { class: "muted small" }, tr("thanks"));
+  const rate = (helpful) => () => {
+    chat.rated.add(m.id);
+    track("chat", "feedback", { helpful, answer: m.kind, card_id: card?.id });
+    renderChat();
+  };
+  return h(
+    "div",
+    { class: "feedback" },
+    h("span", { class: "small" }, tr("chat_helpful")),
+    h("button", { type: "button", class: "btn small", "aria-label": tr("yes"), onclick: rate("yes") }, "👍"),
+    h("button", { type: "button", class: "btn small", "aria-label": tr("no"), onclick: rate("no") }, "👎"),
+  );
+}
+
+function botBubble(m) {
+  const cards = m.cardIds.map((id) => (state.cards ?? []).find((c) => c.id === id)).filter(Boolean);
+  const out = [];
+  if (m.kind === "found" && cards.length) {
+    const c = cards[0];
+    out.push(
+      h("p", {}, h("strong", {}, pick(c, "item", state.lang)), ` · ${pick(c, "bin", state.lang)}`),
+      h("p", {}, pick(c, "instruction", state.lang)),
+      chatSource(c),
+      h("button", { type: "button", class: "btn small", onclick: () => { track("chat", "open_card", { card_id: c.id }); openWikiCard(c.id); } }, tr("chat_open_card")),
+    );
+    if (cards.length > 1) out.push(h("p", { class: "muted small" }, tr("chat_also")), relatedChips(cards.slice(1)));
+    out.push(feedbackRow(m, c));
+  } else if (m.kind === "multiple" && cards.length) {
+    out.push(h("p", {}, tr("chat_multiple")), relatedChips(cards), feedbackRow(m, null));
+  } else if (m.kind === "air") {
+    const data = state.air?.data;
+    const band = data ? aqiBand(data.aqi) : null;
+    if (data && band) {
+      out.push(h("p", {}, tr("chat_air", { aqi: Math.round(data.aqi), band: tr(`band_${band.id}`) })));
+      if (state.air.state === "stale") out.push(h("p", { class: "muted small" }, tr("chat_air_stale")));
+    } else {
+      out.push(h("p", {}, tr("air_unavailable")));
+    }
+    out.push(h("button", { type: "button", class: "btn small", onclick: () => jumpTo("air") }, tr("chat_show_air")));
+  } else if (m.kind === "events") {
+    const n = upcomingEvents(state.events ?? []).length;
+    out.push(h("p", {}, n ? tr("chat_events", { n }) : tr("chat_events_none")));
+    if (n) out.push(h("button", { type: "button", class: "btn small", onclick: () => jumpTo("events") }, tr("chat_show_events")));
+  } else if (m.kind === "help") {
+    out.push(h("p", {}, tr("chat_hello")));
+  } else {
+    out.push(h("p", {}, tr("chat_not_found")));
+  }
+  return h("div", { class: "msg bot" }, out);
+}
+
+function renderChat() {
+  if (!chat.fab) return;
+  chat.fab.textContent = tr("chat_fab");
+  chat.title.textContent = tr("chat_title");
+  chat.closeBtn.setAttribute("aria-label", tr("chat_close"));
+  chat.input.placeholder = tr("chat_placeholder");
+  chat.input.setAttribute("aria-label", tr("chat_placeholder"));
+  chat.send.textContent = tr("chat_send");
+  chat.note.textContent = tr("chat_note");
+  chat.chips.replaceChildren(
+    ...["chip_1", "chip_2", "chip_3", "chip_4"].map((k) => h("button", { type: "button", class: "chip", onclick: () => ask(tr(k), "chip") }, tr(k))),
+  );
+  chat.log.replaceChildren(...chat.messages.map((m) => (m.from === "user" ? h("div", { class: "msg user" }, m.text) : botBubble(m))));
+  chat.log.scrollTop = chat.log.scrollHeight;
+}
+
 // ---------- site-wide ----------
 function renderSurvey() {
   const slot = document.getElementById("survey-slot");
@@ -394,9 +564,11 @@ function renderAll() {
   renderAir();
   renderEvents();
   renderSurvey();
+  renderChat();
 }
 
 setupWiki();
+setupChat();
 renderAll();
 track("site", "visit", { viewport: window.innerWidth < 700 ? "mobile" : "desktop", theme: currentTheme() });
 initSectionViews();

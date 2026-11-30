@@ -9,7 +9,8 @@ Almaty residents want to act on waste and air pollution, but the information is 
 - **Eco-Wiki** — verified, easy-to-read guides on waste sorting, local regulations and urban ecology.
 - **Live AQI widget** — current PM2.5 / AQI for Almaty with practical health advice.
 - **Eco-Event aggregator** — upcoming subbotniks, tree-planting drives and cleanups, with links to the organisers' channels.
-- **AI assistant** — a chat widget for site navigation and sorting questions, with a static FAQ fallback.
+- **Chat assistant** — ask "where does this go?" in English, Russian or Kazakh; answers come only from the sorting guide (rule-based for the MVP, no AI model).
+- **EN / RU / KZ** interface and a light/dark theme.
 
 ## Status
 

@@ -4,6 +4,8 @@ A localized digital sustainability directory and environmental monitor for Almat
 
 Almaty residents want to act on waste and air pollution, but the information is scattered: sorting rules are hard to find, cleanup announcements get buried in social feeds, and air-quality apps show numbers without telling you what to do. EcoAlatau puts the useful parts in one place.
 
+**Live site:** https://nurbolat911.github.io/EcoAlatau/ (QR code: [docs/assets/qr-ecoalatau.png](docs/assets/qr-ecoalatau.png))
+
 ## Features
 
 - **Eco-Wiki** — verified, easy-to-read guides on waste sorting, local regulations and urban ecology.

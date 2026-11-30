@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aqiBand, isValidAqi, loadAqi } from "../public/js/air.js";
+import { aqiBand, isValidAqi, loadAqi, parseOpenMeteo } from "../public/js/air.js";
 
 const memStorage = () => {
   const m = new Map();
@@ -61,6 +61,24 @@ test("with no cache and no network the state is unavailable, not a fake number",
 test("server-flagged stale data stays stale", async () => {
   const r = await loadAqi({ endpoint: "/x", fetchFn: okFetch(reading(90, { stale: true })), storage: memStorage() });
   assert.equal(r.state, "stale");
+});
+
+test("when our endpoint is missing, the Open-Meteo fallback is used (static hosting)", async () => {
+  const om = { current: { time: "2026-12-01T10:00", us_aqi: 95, pm2_5: 31.26 } };
+  const fetchFn = async (url) => (url.startsWith("api/") ? { ok: false, status: 404 } : { ok: true, json: async () => om });
+  const r = await loadAqi({ endpoint: "api/aqi", fallback: { url: "https://x/open-meteo", parse: parseOpenMeteo }, fetchFn, storage: memStorage() });
+  assert.equal(r.state, "live");
+  assert.equal(r.data.aqi, 95);
+  assert.equal(r.data.pm25, 31.3);
+  assert.equal(r.data.source, "Open-Meteo (CAMS model)");
+});
+
+test("both sources failing still falls back to the cached reading", async () => {
+  const storage = memStorage();
+  await loadAqi({ endpoint: "/x", fetchFn: okFetch(reading(70)), storage });
+  const r = await loadAqi({ endpoint: "/x", fallback: { url: "/y", parse: parseOpenMeteo }, fetchFn: failFetch, storage });
+  assert.equal(r.state, "stale");
+  assert.equal(r.data.aqi, 70);
 });
 
 test("garbage responses are rejected", async () => {

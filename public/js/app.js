@@ -2,7 +2,7 @@ import { CONFIG } from "./config.js";
 import { createTracker, initGA } from "./tracker.js";
 import { searchCards } from "./search.js";
 import { upcomingEvents } from "./events.js";
-import { aqiBand, loadAqi } from "./air.js";
+import { aqiBand, loadAqi, OPEN_METEO_FALLBACK } from "./air.js";
 import { LANGS, LANG_LABELS, formatDate, pick, resolveLang, t } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -430,7 +430,7 @@ function renderAir() {
 
 async function loadAir() {
   const [air, advice] = await Promise.all([
-    loadAqi({ endpoint: CONFIG.AQI_ENDPOINT, storage: store }),
+    loadAqi({ endpoint: CONFIG.AQI_ENDPOINT, fallback: OPEN_METEO_FALLBACK, storage: store }),
     fetchJson("data/aqi-advice.json").catch(() => null),
   ]);
   state.air = air;

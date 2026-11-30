@@ -23,22 +23,27 @@ Audience: Almaty students and youth (16–45). Pilot: 300–500 users on a unive
 ## Repository layout
 
 ```
-frontend/   UI (Eco-Wiki pages, AQI widget, events feed, chat widget)
-backend/    Serverless API routes / scripts (AQI proxy+cache, AI proxy, event validation)
-docs/       Proposal summary, architecture notes, content guidelines
-.claude/skills/   Project skills (see below)
-AGENTS.md   This file
-MEMORY.md   Project context and decision log
+public/            Static site served as-is (no build step): index.html, styles.css, js/, data/
+public/data/       wiki.json, events.json, aqi-advice.json (content lives here, not in code)
+api/               Vercel serverless functions: aqi (cache + stale fallback), chat (AI proxy)
+scripts/           validate-data.mjs (structure check and release gate)
+tests/             node:test unit tests (*.test.mjs); fixtures are fake and never ship
+docs/              Proposal summary, tracking spec, Google Sheet Apps Script
+.claude/skills/    Project skills (see below)
+AGENTS.md          This file
+MEMORY.md          Project context and decision log
 ```
 
-Stack is not locked yet. Default proposal: a Next.js (or similar) app on Vercel with serverless API routes. If you pick or change the stack, record it in MEMORY.md under *Decisions*.
+**Stack (decided for the MVP):** plain HTML/CSS/ES modules, no framework, no build step; Vercel free tier for hosting and `api/` functions. Commands: `npm run dev` (serve `public/` on :8080), `npm test`, `npm run validate`, `npm run validate:release` (must pass before the pilot: 15-25 wiki cards, 6-10 upcoming events, advice for every AQI band, tracking config set).
+
+**MVP rule (Assignment 4):** every feature exists to answer one question and must be counted. All user actions go through `track(part, event, params)` in `public/js/tracker.js`; see [docs/tracking-spec.md](docs/tracking-spec.md). Do not add a feature without adding its events. Build DOM with `textContent`, never `innerHTML`, for anything that comes from data files.
 
 ## Non-negotiable engineering rules
 
 - **Secrets:** API keys (IQAir/AirKaz/OpenWeatherMap, OpenAI/Gemini) live in environment variables only. Never commit them; never call paid/keyed APIs directly from the browser — go through a server route. Keep a `.env.example` with variable names and no values.
 - **AQI resilience (Risk 2):** every AQI response is cached with a timestamp. If the live feed fails, show the last known value with its timestamp and a clear "stale" label. Never show an empty or broken widget.
 - **AI fallback (Risk 2):** if the LLM call fails or times out, the assistant falls back to a static FAQ menu so navigation still works.
-- **AI behavior:** the assistant answers eco/sorting/navigation questions, cites Eco-Wiki pages when it can, and says so when it is unsure instead of guessing. It must not give medical advice beyond the standard AQI guidance shown in the widget.
+- **AI behavior:** the assistant answers **only from Eco-Wiki cards**, links the card it used, and says "I don't have this in the guide" when the answer is not there. It must never invent sorting rules (a wrong answer in front of the professor costs marks). It must not give medical advice beyond the standard AQI guidance shown in the widget. Target: at least 16 of 20 fixed test questions correct.
 - **Events integrity (Risk 3):** every event has a source link, a date, and a `verified` flag. Links are validated by script; unverified or expired events are not shown. See the `curate-eco-event` skill.
 - **Content accuracy:** Eco-Wiki articles need a cited source. No uncited regulatory claims. See the `add-eco-wiki-article` skill.
 - **Accessibility and performance:** mobile-first (students use phones), readable contrast, keyboard-navigable widgets, no blocking third-party scripts.

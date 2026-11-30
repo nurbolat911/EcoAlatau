@@ -13,14 +13,16 @@ Almaty residents want to act on waste and air pollution, but the information is 
 
 ## Status
 
-Early scaffold. There is no application code yet and the stack is not locked (see [MEMORY.md](MEMORY.md), *Open questions*).
+MVP in progress for Assignment 4. The site skeleton and tracking work; content, the AQI API, the AI assistant and the tracking config are still to come. `npm run validate:release` lists what is missing.
 
 ## Repository layout
 
 ```
-frontend/        UI
-backend/         Serverless API routes and scripts
-docs/            Proposal summary and notes
+public/          The site (HTML, CSS, JS) and its content in public/data/
+api/             Serverless functions (AQI, AI chat)
+scripts/         Data validation
+tests/           Unit tests
+docs/            Proposal summary, tracking spec, Google Sheet script
 .claude/skills/  Project skills for AI agents
 AGENTS.md        Instructions for AI agents and contributors
 MEMORY.md        Project context and decision log
@@ -28,8 +30,18 @@ MEMORY.md        Project context and decision log
 
 ## Getting started
 
-1. Copy `.env.example` to `.env` and fill in the keys you have (never commit `.env`).
-2. Install and run instructions will be added here once the stack is chosen.
+Requirements: Node.js 20+ and Python 3 (only for the local server).
+
+```bash
+npm run dev               # http://localhost:8080
+npm test                  # unit tests
+npm run validate          # check data files
+npm run validate:release  # everything required before the pilot
+```
+
+Tracking setup: create a GA4 property and deploy [docs/tracking-apps-script.gs](docs/tracking-apps-script.gs) to a Google Sheet, then put both ids and the survey link into `public/js/config.js`. What is measured and why: [docs/tracking-spec.md](docs/tracking-spec.md).
+
+Secrets for the API functions go in Vercel environment variables (names in `.env.example`), never in the repo.
 
 ## Team
 

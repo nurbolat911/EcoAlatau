@@ -16,21 +16,20 @@ The Eco-Wiki is the project's authoritative "Wikipedia for Almaty sustainability
    - Steps or a do/don't list first; background after.
    - Almaty-specific details (where to take items, which containers, relevant local rules) — mark anything uncertain.
    - Related articles and, if relevant, a link to current events or the AQI widget.
-4. **Add front matter** to the file:
-   ```yaml
-   title:
-   slug:
-   language: ru | en | kk
-   category: sorting | air-quality | regulations | nature | community
-   summary:
-   sources:
-     - title:
-       publisher:
-       url:
-       accessed: YYYY-MM-DD
-   last_reviewed: YYYY-MM-DD
-   reviewer:
+4. **Add the card** to `public/data/wiki.json` (MVP: English only, 15-25 cards):
+   ```json
+   {
+     "id": "coffee-cup",
+     "item": "Coffee cup",
+     "aliases": ["paper cup", "takeaway cup"],
+     "bin": "short destination label shown as a tag",
+     "instruction": "One or two plain sentences: what to do with it in Almaty.",
+     "notes": "optional extra detail",
+     "source": { "title": "Publisher: page title", "url": "https://..." },
+     "last_checked": "YYYY-MM-DD"
+   }
    ```
+   Add aliases for the words students actually type; check `search_no_results` queries in the tracking Sheet for ideas. Run `npm run validate`.
 5. **Verify.** Every factual or regulatory claim must trace to a listed source. If you cannot find a source, leave the claim out or flag it for the Data Researcher instead of guessing.
 6. **Check integration.** Confirm the article renders, appears in search/navigation, and is something the AI assistant can reference.
 7. **Record** notable decisions or new open questions in MEMORY.md.

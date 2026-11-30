@@ -7,7 +7,16 @@ Durable context and decisions for contributors and AI agents. Keep it short and 
 - **Name:** EcoAlatau — Localized Digital Sustainability Directory and Environmental Monitor.
 - **One line:** a single web portal for Almaty combining Eco-Wiki + live AQI health advisories + eco-event aggregator + AI assistant.
 - **Setting:** university course project, 16 weeks, $0 budget (optional domain ~$10–15/year).
-- **Status:** repository scaffold only; no application code yet. Stack not locked.
+- **Status (2026-11-30):** MVP step 1 done: site skeleton with Wiki search, AQI display with stale fallback, events feed, and full click/search/rating tracking. Content (wiki cards, real events, AQI advice), the AQI API function, the AI assistant and tracking config are still missing; `npm run validate:release` lists exactly what.
+
+## Assignment 4 (Week 10): Prototype & Pilot Plan
+
+- Deliverables: a working MVP (2-3 min demo) and a pilot plan deck (PPT, 4-5 min).
+- Grading: prototype quality and testability 25%, **testing plan 50%**, communication 25%. A beautiful prototype with a weak testing plan scores low.
+- Pilot plan must cover: what it is, who it is for, how it works, the problem, 2-3 indicators, success thresholds, what we expect to learn; and WHO / WHERE / WHEN / HOW MANY / HOW / WHAT DATA.
+- Team MVP brief (Alimkhan): English only, opens by link and QR on a phone, 4 parts. Wiki: 15-25 "item → where it goes" cards with a source each. Air: real Almaty AQI, update time, 2-3 tips, last value if loading fails. Events: 6-10 real upcoming events collected by hand, "Go to organizer" button. AI: answers only from the Wiki, links the card, says honestly when it doesn't know, at least 16/20 test questions correct. Plus GA and a short survey.
+- Not in scope: accounts, automatic Telegram/Instagram collection, a map of collection points, RU/KZ versions, polished design.
+- Ready check: works on any phone by link; all 4 parts on real data; AI 16/20; numbers visible in GA or the Sheet; 3 people outside the team complete "find where a cup goes, check the air, open an event" without help; backup video recorded.
 
 ## Problem (why this exists)
 
@@ -62,11 +71,13 @@ Barat Alimkhan (lead/research) · Niyazbek Damir (AI) · Shakenov Tamerlan (UI/U
 
 Format: `YYYY-MM-DD — decision — why`.
 
-- 2026-11-30 — Repository scaffolded with AGENTS.md, MEMORY.md, project skills, README and frontend/backend/docs folders — give agents and teammates shared context from day one.
+- 2026-11-30 — Repository scaffolded with AGENTS.md, MEMORY.md, project skills, README and docs — give agents and teammates shared context from day one.
+- 2026-11-30 — MVP stack: static HTML/CSS/ES modules in `public/` + Vercel functions in `api/`, no framework or build step — fastest path to a working, phone-friendly link in the Week 10 timeframe; nothing to install for teammates.
+- 2026-11-30 — Tracking goes to both GA4 and a Google Sheet (Apps Script) — GA for the presentation screenshots, the Sheet for exact per-card and per-event counts and raw search queries.
+- 2026-11-30 — Content lives in `public/data/*.json` and is gated by `npm run validate:release` — stops fake, past or uncited content from reaching the pilot.
 
 ## Open questions
 
-- Final stack and hosting (Next.js on Vercel vs. static site + serverless functions)?
 - Which AQI source is primary (IQAir vs. AirKaz vs. OpenWeatherMap) given free-tier limits and Almaty station coverage?
 - OpenAI vs. Gemini for the assistant (free-tier limits, Russian/Kazakh quality)?
 - How are Telegram/Instagram events collected: manual curation, public-channel parsing, or both? Check each platform's terms of service before automating.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoAlatau</title>
+  <meta name="description" content="Where to throw it away, how clean the air is, and which eco-events are coming up in Almaty.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>EcoAlatau</h1>
+    <p>Where does this go? Is the air OK today? What's happening nearby?</p>
+    <nav aria-label="Sections">
+      <a href="#wiki">Sorting guide</a>
+      <a href="#air">Air quality</a>
+      <a href="#events">Events</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="wiki" data-part="wiki" aria-labelledby="wiki-h">
+      <h2 id="wiki-h">Where do I throw this?</h2>
+      <div id="wiki-root"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section id="air" data-part="air" aria-labelledby="air-h">
+      <h2 id="air-h">Air quality in Almaty</h2>
+      <div id="air-root"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section id="events" data-part="events" aria-labelledby="events-h">
+      <h2 id="events-h">Upcoming eco-events</h2>
+      <div id="events-root"><p class="muted">Loading…</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <p id="survey-slot"></p>
+    <p class="muted small">EcoAlatau is a student prototype from the InnoTech community in Almaty. Guidance may be incomplete: check the linked source. We count anonymous clicks, searches and ratings to improve the site. There are no accounts and we do not collect personal data.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

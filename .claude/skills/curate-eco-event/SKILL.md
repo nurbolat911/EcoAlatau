@@ -9,28 +9,28 @@ The aggregator is a structured, durable calendar that **links out** to the organ
 
 ## Event record
 
-```yaml
-id:                 # stable slug
-title:
-date_start:         # ISO-8601, Asia/Almaty
-date_end:
-location:           # district / place, as precise as the source gives
-organizer:          # e.g. a local eco-organisation
-source_url:         # link to the original announcement
-category: subbotnik | cleanup | tree-planting | workshop | campaign | other
-language: ru | kk | en
-verified: false     # true only after a human checked the source
-verified_by:
-verified_on:
-status: upcoming | past | cancelled
+Stored in `public/data/events.json` (MVP: 6-10 real upcoming events):
+
+```json
+{
+  "id": "kebab-case-slug",
+  "title": "Title in English",
+  "date_start": "2026-12-06 or 2026-12-06T10:00:00+05:00",
+  "date_end": "optional, same format",
+  "location": "place as precise as the source gives",
+  "organizer": "organisation name",
+  "platform": "telegram | instagram | website",
+  "source_url": "https://link-to-the-original-announcement",
+  "verified_on": "YYYY-MM-DD"
+}
 ```
 
 ## Add an event
 
 1. Find the announcement from the organiser's own channel. Copy facts exactly; do not guess dates or places.
-2. Fill the record. If a field is unknown, leave it empty rather than inventing it.
-3. A human sets `verified: true` after confirming the source and that it looks legitimate and safe.
-4. Show only `verified` and `upcoming` events in the public feed.
+2. Fill the record. If a required field is unknown, do not add the event.
+3. A human sets `verified_on` only after opening the source and confirming the details. Never add an event nobody checked.
+4. The site hides events automatically once `date_end` (or `date_start`) has passed. `npm run validate:release` fails while past events are still in the file, so remove them.
 
 ## Validation script (Risk 3 mitigation)
 

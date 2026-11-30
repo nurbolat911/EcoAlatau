@@ -1,0 +1,12 @@
+{
+  "name": "ecoalatau",
+  "private": true,
+  "type": "module",
+  "description": "EcoAlatau MVP: Eco-Wiki, air quality, eco-events and AI assistant for Almaty",
+  "scripts": {
+    "dev": "python3 -m http.server 8080 -d public",
+    "test": "node --test tests/*.test.mjs",
+    "validate": "node scripts/validate-data.mjs",
+    "validate:release": "node scripts/validate-data.mjs --release"
+  }
+}

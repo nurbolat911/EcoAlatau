@@ -9,7 +9,9 @@ The widget shows current PM2.5 / AQI for Almaty plus an actionable recommendatio
 
 ## Architecture
 
-- The browser calls **our own** API route (e.g. `backend/aqi`), never the provider directly. Provider keys stay server-side.
+- The browser (`public/js/air.js`) calls **our own** function `api/aqi` (`/api/aqi`), never the provider directly. Provider keys stay server-side in Vercel env vars.
+- Client fallback already exists: `loadAqi()` caches the last good reading in localStorage and returns `state: "stale"` on failure. The function should also cache server-side so a provider outage does not blank the widget for new visitors.
+- Advice text lives in `public/data/aqi-advice.json`: `{ "source": {"title","url"}, "tips": { "<band id>": ["tip", ...] } }`, 1-3 tips per band, band ids from `AQI_BANDS` in `air.js`.
 - The route fetches from the configured provider (IQAir, AirKaz/Kazhydromet, or OpenWeatherMap), normalises the result, and caches it.
 - Normalised shape:
   ```json

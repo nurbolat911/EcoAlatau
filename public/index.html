@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>EcoAlatau</title>
   <meta name="description" content="Where to throw it away, how clean the air is, and which eco-events are coming up in Almaty.">
+  <meta name="theme-color" content="#16734a">
+  <link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Apply a saved theme before first paint so there is no light/dark flash.
     try {
@@ -15,20 +17,41 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <div class="top-row">
-      <h1>EcoAlatau</h1>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="hero" id="top">
+    <picture class="hero-photo">
+      <source media="(orientation: portrait) and (max-width: 900px)" srcset="img/hero-almaty-portrait-1000.webp" width="1000" height="1503">
+      <img src="img/hero-almaty-wide-1200.webp" srcset="img/hero-almaty-wide-1200.webp 1200w, img/hero-almaty-wide-2000.webp 2000w" sizes="100vw" width="1200" height="754" alt="Almaty with the snow-capped Trans-Ili Alatau mountains" data-i18n-alt="hero_alt" fetchpriority="high">
+    </picture>
+    <div class="hero-haze" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-bar">
+      <h1 class="brand">EcoAlatau</h1>
       <div id="controls" class="controls"></div>
     </div>
-    <p data-i18n="tagline">Where does this go? Is the air OK today? What's happening nearby?</p>
-    <nav data-i18n-aria="sections_label" aria-label="Sections">
-      <a href="#wiki" data-i18n="nav_wiki">Sorting guide</a>
-      <a href="#air" data-i18n="nav_air">Air quality</a>
-      <a href="#events" data-i18n="nav_events">Events</a>
-    </nav>
+
+    <div class="hero-body">
+      <p class="hero-lede" data-i18n="tagline">Where does this go? Is the air OK today? What's happening nearby?</p>
+      <a class="aqi-pill" id="aqi-pill" href="#air" hidden></a>
+      <p class="hero-note" id="hero-note" hidden></p>
+    </div>
+
+    <p class="hero-credit">
+      <span data-i18n="photo">Photo</span>:
+      <a class="credit-portrait" href="https://unsplash.com/photos/DqGMZCR1n58" target="_blank" rel="noopener noreferrer">Y / Unsplash</a>
+      <a class="credit-wide" href="https://unsplash.com/photos/ljw3mBWuwTA" target="_blank" rel="noopener noreferrer">Ilyas Dautov / Unsplash</a>
+    </p>
   </header>
 
-  <main>
+  <nav class="section-nav" data-i18n-aria="sections_label" aria-label="Sections">
+    <a href="#wiki" data-i18n="nav_wiki">Sorting guide</a>
+    <a href="#air" data-i18n="nav_air">Air quality</a>
+    <a href="#events" data-i18n="nav_events">Events</a>
+  </nav>
+
+  <main id="main">
     <section id="wiki" data-part="wiki" aria-labelledby="wiki-h">
       <h2 id="wiki-h" data-i18n="wiki_title">Where do I throw this?</h2>
       <div id="wiki-root"></div>
@@ -41,6 +64,10 @@
 
     <section id="events" data-part="events" aria-labelledby="events-h">
       <h2 id="events-h" data-i18n="events_title">Upcoming eco-events</h2>
+      <figure class="section-photo">
+        <img src="img/cleanup-1200.webp" width="1200" height="675" loading="lazy" alt="Volunteers in gloves collecting litter into bags in a forest" data-i18n-alt="cleanup_alt">
+        <figcaption><span data-i18n="photo">Photo</span>: <a href="https://unsplash.com/photos/_WOHOgkLw2M" target="_blank" rel="noopener noreferrer">Vitaly Gariev / Unsplash</a></figcaption>
+      </figure>
       <div id="events-root"></div>
     </section>
   </main>

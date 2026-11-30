@@ -19,6 +19,7 @@ All events go through `track(part, event, params)` and land in two places: Googl
 | wiki | `feedback` | "Was this helpful?" Yes/No | `card_id`, `helpful` (yes/no), `query` |
 | air | `data_shown` | reading displayed | `state` (live/stale/unavailable), `band` |
 | air | `advice_open` | "What should I do?" expanded | `band` |
+| air | `hero_pill_click` | the live AQI pill on the hero photo tapped | |
 | events | `click_organizer` | "Go to organizer" clicked | `event_id`, `platform` |
 | chat | `open` | chat panel opened | |
 | chat | `question` | a ready question tapped | `question_id`, `answer` (card:&lt;id&gt; / air / events) |

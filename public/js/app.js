@@ -4,6 +4,7 @@ import { searchCards } from "./search.js";
 import { upcomingEvents } from "./events.js";
 import { aqiBand, loadAqi } from "./air.js";
 import { LANGS, LANG_LABELS, formatDate, pick, resolveLang, t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 // ---------- helpers ----------
 // DOM is built with textContent only (never innerHTML) so data files cannot inject markup.
@@ -75,6 +76,32 @@ initGA();
 const track = createTracker({ context: () => ({ lang: state.lang }) });
 const tr = (key, vars) => t(state.lang, key, vars);
 
+// ---------- motion helpers ----------
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+// Language and theme switches crossfade the page instead of jumping.
+function withTransition(update) {
+  if (document.startViewTransition && !reducedMotion.matches) document.startViewTransition(update);
+  else update();
+}
+
+// Numbers settle into place once (the AQI reading); later renders show the final value.
+function countUp(el, to, ms = 1100) {
+  if (reducedMotion.matches) {
+    el.textContent = String(to);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / ms);
+    el.textContent = String(Math.round(to * (1 - Math.pow(2, -10 * p))));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = String(to);
+  };
+  requestAnimationFrame(step);
+}
+
 function formatWhen(value) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(new Date(`${value}T12:00:00+05:00`), state.lang, { withTime: false });
   return formatDate(new Date(value), state.lang);
@@ -86,10 +113,12 @@ const currentTheme = () => document.documentElement.dataset.theme || (darkQuery.
 
 function toggleTheme() {
   const next = currentTheme() === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
+  withTransition(() => {
+    document.documentElement.dataset.theme = next;
+    renderControls();
+  });
   safeSet("ea_theme", next);
   track("site", "theme_change", { to: next });
-  renderControls();
 }
 darkQuery.addEventListener?.("change", () => renderControls());
 
@@ -102,7 +131,7 @@ function setLang(lang) {
   url.searchParams.set("lang", lang);
   history.replaceState(null, "", url);
   track("site", "language_change", { to: lang });
-  renderAll();
+  withTransition(renderAll);
 }
 
 function renderControls() {
@@ -116,7 +145,7 @@ function renderControls() {
   );
   const dark = currentTheme() === "dark";
   const label = tr(dark ? "theme_light" : "theme_dark");
-  const theme = h("button", { type: "button", class: "icon-btn", "aria-label": label, title: label, onclick: toggleTheme }, dark ? "☀" : "☾");
+  const theme = h("button", { type: "button", class: "icon-btn on-photo", "aria-label": label, title: label, onclick: toggleTheme }, icon(dark ? "sun" : "moon"));
   root.replaceChildren(langs, theme);
 }
 
@@ -127,6 +156,9 @@ function applyStatic() {
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     el.setAttribute("aria-label", tr(el.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+    el.setAttribute("alt", tr(el.dataset.i18nAlt));
   });
 }
 
@@ -156,8 +188,16 @@ function setupWiki() {
         trackSearch();
       },
     },
-    wiki.input,
+    h("div", { class: "search" }, icon("search"), wiki.input),
   );
+}
+
+// Tag colour by kind of destination, read from the English label (cards keep one source of truth).
+function binKind(bin = "") {
+  if (/^recycling/i.test(bin)) return "recycle";
+  if (/^hazardous/i.test(bin)) return "hazard";
+  if (/^general/i.test(bin)) return "general";
+  return "special";
 }
 
 function trackSearch() {
@@ -205,7 +245,7 @@ function wikiCard(c) {
   const el = h(
     "details",
     { class: "card", "data-id": c.id },
-    h("summary", {}, h("strong", {}, pick(c, "item", state.lang)), h("span", { class: "tag" }, pick(c, "bin", state.lang))),
+    h("summary", {}, h("strong", {}, pick(c, "item", state.lang)), h("span", { class: "tag", "data-kind": binKind(c.bin) }, pick(c, "bin", state.lang))),
     body,
   );
   el.addEventListener("toggle", () => {
@@ -254,7 +294,58 @@ async function loadWiki() {
 }
 
 // ---------- Air quality ----------
+// The focal moment: on load the hero photo hazes over in proportion to today's AQI (the Alatau
+// disappearing into smog), while the number and the scale marker settle to the live reading.
+const BAND_IDS = ["good", "moderate", "usg", "unhealthy", "very_unhealthy", "hazardous"];
+const AQI_BOUNDS = [0, 50, 100, 150, 200, 300, 500];
+
+function scalePos(aqi) {
+  for (let i = 0; i < 6; i++) {
+    const lo = AQI_BOUNDS[i];
+    const hi = AQI_BOUNDS[i + 1];
+    if (aqi <= hi) return Math.max(0, (i + (aqi - lo) / (hi - lo)) / 6);
+  }
+  return 1;
+}
+const hazeFor = (aqi) => Math.min(0.85, Math.max(0, (aqi - 20) / 230));
+const afterPaint = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+
+function renderHeroAqi() {
+  const hero = document.getElementById("top");
+  const pill = document.getElementById("aqi-pill");
+  const note = document.getElementById("hero-note");
+  const data = state.air?.data;
+  const band = data ? aqiBand(data.aqi) : null;
+  if (!data || !band) {
+    pill.hidden = true;
+    note.hidden = true;
+    hero.style.setProperty("--haze", "0");
+    return;
+  }
+  const aqi = Math.round(data.aqi);
+  const first = !state.heroShown;
+  state.heroShown = true;
+  const num = h("span", { class: "num" }, first ? "0" : String(aqi));
+  pill.replaceChildren(
+    h("span", { class: `aqi-dot band-${band.id}`, "aria-hidden": "true" }),
+    h("span", { class: "reading" }, h("small", {}, "AQI"), num),
+    h("span", { class: "band-text" }, tr(`band_${band.id}`)),
+    icon("arrow", { size: 18 }),
+  );
+  pill.setAttribute("aria-label", `AQI ${aqi}, ${tr(`band_${band.id}`)}. ${tr("chat_show_air")}`);
+  pill.hidden = false;
+  note.textContent = tr("hero_note");
+  note.hidden = false;
+  if (first) {
+    countUp(num, aqi);
+    afterPaint(() => hero.style.setProperty("--haze", String(hazeFor(aqi))));
+  } else {
+    hero.style.setProperty("--haze", String(hazeFor(aqi)));
+  }
+}
+
 function renderAir() {
+  renderHeroAqi();
   const root = document.getElementById("air-root");
   if (!state.air) {
     root.replaceChildren(h("p", { class: "muted" }, tr("air_loading")));
@@ -267,7 +358,17 @@ function renderAir() {
     return;
   }
 
+  const aqi = Math.round(data.aqi);
+  const first = !state.airShown;
+  state.airShown = true;
   const when = formatWhen(data.fetchedAt);
+  const num = h("span", { class: "aqi-num" }, first ? "0" : String(aqi));
+  const scale = h(
+    "div",
+    { class: "aqi-scale", "aria-hidden": "true", style: `--pos:${first ? 0 : scalePos(aqi)}` },
+    BAND_IDS.map((id) => h("span", { style: `background: var(--band-${id})` })),
+    h("div", { class: "track" }, h("span", { class: "marker" })),
+  );
   const updated = h(
     "p",
     { class: "muted small" },
@@ -278,14 +379,22 @@ function renderAir() {
   const out = [
     h(
       "div",
-      { class: `aqi band-${band.id}` },
-      h("span", { class: "aqi-num" }, Math.round(data.aqi)),
-      h("span", { class: "aqi-label" }, h("span", { class: "aqi-dot", "aria-hidden": "true" }), `AQI · ${tr(`band_${band.id}`)}`),
+      { class: `card aqi-card band-${band.id}` },
+      h(
+        "div",
+        { class: "aqi-head" },
+        num,
+        h("div", { class: "aqi-meta" }, h("span", { class: "aqi-label" }, "AQI"), h("span", { class: "band-badge" }, h("span", { class: "aqi-dot", "aria-hidden": "true" }), tr(`band_${band.id}`))),
+      ),
+      scale,
+      h("div", {}, data.pm25 != null ? h("p", { class: "muted" }, tr("pm25", { v: data.pm25 })) : null, updated),
+      airState === "stale" ? h("p", { class: "notice" }, tr("air_stale", { time: when })) : null,
     ),
-    data.pm25 != null ? h("p", { class: "muted" }, tr("pm25", { v: data.pm25 })) : null,
-    updated,
-    airState === "stale" ? h("p", { class: "notice" }, tr("air_stale", { time: when })) : null,
   ];
+  if (first) {
+    countUp(num, aqi);
+    afterPaint(() => scale.style.setProperty("--pos", String(scalePos(aqi))));
+  }
 
   const advice = state.advice;
   const tips = advice?.i18n?.[state.lang]?.tips?.[band.id] ?? advice?.tips?.[band.id];
@@ -353,8 +462,8 @@ function renderEvents() {
         "article",
         { class: "card event" },
         h("h3", {}, pick(e, "title", state.lang)),
-        h("p", {}, formatWhen(e.date_start)),
-        h("p", {}, pick(e, "location", state.lang)),
+        h("p", { class: "meta" }, icon("calendar", { size: 18 }), formatWhen(e.date_start)),
+        h("p", { class: "meta" }, icon("pin", { size: 18 }), pick(e, "location", state.lang)),
         h("p", { class: "muted small" }, tr("organizer_line", { org: e.organizer, platform: tr(`platform_${e.platform}`) })),
         h(
           "a",
@@ -366,6 +475,7 @@ function renderEvents() {
             onclick: () => track("events", "click_organizer", { event_id: e.id, platform: e.platform }),
           },
           tr("go_organizer"),
+          icon("arrow", { size: 18 }),
         ),
       ),
     ),
@@ -389,7 +499,7 @@ const chat = { open: false, messages: [], rated: new Set(), seq: 0, questions: [
 function setupChat() {
   chat.fab = h("button", { type: "button", class: "chat-fab", "aria-haspopup": "dialog", hidden: true, onclick: () => toggleChat(true) });
   chat.title = h("strong", { id: "chat-title" });
-  chat.closeBtn = h("button", { type: "button", class: "icon-btn", onclick: () => toggleChat(false) }, "×");
+  chat.closeBtn = h("button", { type: "button", class: "icon-btn", onclick: () => toggleChat(false) }, icon("close"));
   chat.log = h("div", { class: "chat-log", "aria-live": "polite" });
   chat.chips = h("div", { class: "chat-questions" });
   chat.note = h("p", { class: "muted small chat-note" });
@@ -417,17 +527,35 @@ async function loadChat() {
   renderChat();
 }
 
+// The panel grows out of the button's corner and shrinks back faster than it opened.
 function toggleChat(open) {
+  if (open === chat.open) return;
   chat.open = open;
-  chat.panel.hidden = !open;
-  chat.fab.hidden = open;
+  chat.anim?.cancel();
+  const motion = !reducedMotion.matches;
   if (open) {
+    chat.fab.hidden = true;
+    chat.panel.hidden = false;
     track("chat", "open");
     if (!chat.messages.length) chat.messages.push({ id: ++chat.seq, from: "bot", kind: "help", cardIds: [] });
     renderChat();
     chat.chips.querySelector("button")?.focus();
+    if (motion) {
+      chat.anim = chat.panel.animate([{ opacity: 0, transform: "translateY(16px) scale(0.94)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE_OUT });
+    }
   } else {
-    chat.fab.focus();
+    const done = () => {
+      chat.panel.hidden = true;
+      chat.fab.classList.add("seen"); // the entrance animation plays once per visit
+      chat.fab.hidden = !chat.questions.length;
+      chat.fab.focus();
+    };
+    if (motion) {
+      chat.anim = chat.panel.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px) scale(0.97)" }], { duration: 160, easing: "ease-in" });
+      chat.anim.onfinish = done;
+    } else {
+      done();
+    }
   }
 }
 
@@ -471,8 +599,8 @@ function feedbackRow(m, card) {
     "div",
     { class: "feedback" },
     h("span", { class: "small" }, tr("chat_helpful")),
-    h("button", { type: "button", class: "btn small", "aria-label": tr("yes"), onclick: rate("yes") }, "👍"),
-    h("button", { type: "button", class: "btn small", "aria-label": tr("no"), onclick: rate("no") }, "👎"),
+    h("button", { type: "button", class: "btn small", "aria-label": tr("yes"), title: tr("yes"), onclick: rate("yes") }, icon("thumbUp", { size: 18 })),
+    h("button", { type: "button", class: "btn small", "aria-label": tr("no"), title: tr("no"), onclick: rate("no") }, icon("thumbDown", { size: 18 })),
   );
 }
 
@@ -512,11 +640,12 @@ const questionText = (q) => q.q?.[state.lang] || q.q?.en || q.id;
 
 function renderChat() {
   if (!chat.fab) return;
-  chat.fab.textContent = tr("chat_fab");
+  chat.fab.replaceChildren(icon("chat"), h("span", {}, tr("chat_fab")));
   chat.title.textContent = tr("chat_title");
   chat.closeBtn.setAttribute("aria-label", tr("chat_close"));
   chat.note.textContent = tr("chat_note");
   chat.chips.replaceChildren(...chat.questions.map((q) => h("button", { type: "button", class: "chip", onclick: () => ask(q) }, questionText(q))));
+  const before = chat.renderedCount ?? 0;
   chat.log.replaceChildren(
     ...chat.messages.map((m) => {
       if (m.from === "bot") return botBubble(m);
@@ -524,6 +653,13 @@ function renderChat() {
       return h("div", { class: "msg user" }, q ? questionText(q) : "");
     }),
   );
+  // Only messages that are new since the last render arrive with motion (question, then answer).
+  if (!reducedMotion.matches && chat.messages.length > before) {
+    [...chat.log.children].slice(before).forEach((el, i) =>
+      el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 110, easing: EASE_OUT, fill: "backwards" }),
+    );
+  }
+  chat.renderedCount = chat.messages.length;
   chat.log.scrollTop = chat.log.scrollHeight;
 }
 
@@ -568,6 +704,7 @@ setupChat();
 renderAll();
 track("site", "visit", { viewport: window.innerWidth < 700 ? "mobile" : "desktop", theme: currentTheme() });
 initSectionViews();
+document.getElementById("aqi-pill").addEventListener("click", () => track("air", "hero_pill_click"));
 loadWiki();
 loadAir();
 loadEvents();

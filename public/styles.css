@@ -386,7 +386,7 @@ details.card[open]::details-content { block-size: auto; }
 .msg.user { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--accent); color: var(--accent-fg); font-weight: 500; }
 .msg.bot { align-self: flex-start; border-bottom-left-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
 .msg .btn.small { margin-top: 6px; }
-.chat-questions { display: flex; flex-wrap: wrap; gap: 6px; max-height: 40%; overflow-y: auto; }
+.chat-questions { display: flex; flex-wrap: wrap; gap: 6px; max-height: 34%; overflow-y: auto; padding-top: 8px; border-top: 1px solid var(--line); }
 .chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.12s; }
 .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
 .chip:active { transform: scale(0.97); }

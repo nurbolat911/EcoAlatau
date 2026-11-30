@@ -659,8 +659,10 @@ function renderChat() {
       el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 110, easing: EASE_OUT, fill: "backwards" }),
     );
   }
+  // Bring the newest question to the top of the log so its answer reads from the start.
+  const firstNew = chat.messages.length > before ? chat.log.children[before] : null;
+  chat.log.scrollTop = firstNew ? firstNew.offsetTop - chat.log.offsetTop - 4 : chat.log.scrollHeight;
   chat.renderedCount = chat.messages.length;
-  chat.log.scrollTop = chat.log.scrollHeight;
 }
 
 // ---------- site-wide ----------

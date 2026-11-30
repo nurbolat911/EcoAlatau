@@ -39,6 +39,14 @@ test("Russian and Kazakh queries find cards through translations", () => {
   assert.equal(searchCards(withTr, "қағаз")[0].id, "t-cup");
 });
 
+test("a match in the item name outranks the same match in an alias", () => {
+  const list = [
+    { id: "a-alias", item: "Broken glass", aliases: ["broken bottle"], bin: "x", instruction: "x" },
+    { id: "b-item", item: "Plastic bottle", aliases: [], bin: "x", instruction: "x" },
+  ];
+  assert.equal(searchCards(list, "bottle")[0].id, "b-item");
+});
+
 test("empty query returns nothing", () => {
   assert.deepEqual(searchCards(cards, "   "), []);
 });

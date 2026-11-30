@@ -24,13 +24,16 @@ export function searchCards(cards, query) {
   for (const card of cards) {
     // Search every language at once, so a Russian or Kazakh query finds the card whatever the UI language.
     const translations = Object.values(card.i18n ?? {});
-    const names = [card.item, ...(card.aliases ?? []), ...translations.flatMap((tr) => [tr.item, ...(tr.aliases ?? [])])]
-      .filter(Boolean)
-      .map(normalize);
+    // A match in the item's own name outranks the same kind of match in an alias.
+    const items = [card.item, ...translations.map((tr) => tr.item)].filter(Boolean).map(normalize);
+    const aliases = [...(card.aliases ?? []), ...translations.flatMap((tr) => tr.aliases ?? [])].filter(Boolean).map(normalize);
+    const names = [...items, ...aliases];
     let score = 0;
     if (names.includes(q)) score = 100;
-    else if (names.some((n) => n.startsWith(q))) score = 80;
-    else if (names.some((n) => n.includes(q))) score = 60;
+    else if (items.some((n) => n.startsWith(q))) score = 85;
+    else if (aliases.some((n) => n.startsWith(q))) score = 80;
+    else if (items.some((n) => n.includes(q))) score = 65;
+    else if (aliases.some((n) => n.includes(q))) score = 60;
     else {
       const hay = normalize([...names, card.bin, card.instruction, ...translations.flatMap((tr) => [tr.bin, tr.instruction])].filter(Boolean).join(" "));
       if (tokens.every((t) => hay.includes(t))) score = 40;

@@ -1,1 +1,504 @@
-[]
+[
+  {
+    "id": "plastic-bottle",
+    "item": "Plastic bottle",
+    "aliases": ["water bottle", "soda bottle", "PET bottle", "milk bottle", "oil bottle", "drink bottle"],
+    "bin": "Recycling: plastic",
+    "instruction": "Empty and rinse it. Put it in a recycling container for dry waste or take it to a recycling point such as Kazakhstan Waste Recycling (KWR).",
+    "notes": "Bottles from drinks, milk and sunflower oil are accepted; they should be whole and clean. Point details are from a February 2023 guide, so check hours before going.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Пластиковая бутылка",
+        "aliases": ["бутылка из-под воды", "бутылка из-под газировки", "ПЭТ бутылка", "бутылка от масла", "бутылка из-под молока"],
+        "bin": "Вторсырьё: пластик",
+        "instruction": "Опустошите и ополосните. Выбросьте в контейнер для вторсырья (сухих отходов) или сдайте в пункт приёма, например Kazakhstan Waste Recycling (KWR).",
+        "notes": "Принимают бутылки из-под напитков, молока и подсолнечного масла; они должны быть целыми и чистыми. Данные о пунктах из обзора февраля 2023 года: уточните часы работы перед визитом."
+      },
+      "kk": {
+        "item": "Пластик бөтелке",
+        "aliases": ["су бөтелкесі", "газдалған су бөтелкесі", "ПЭТ бөтелке", "май бөтелкесі", "сүт бөтелкесі"],
+        "bin": "Қайта өңдеу: пластик",
+        "instruction": "Босатып, шайыңыз. Қайталама шикізатқа (құрғақ қалдықтарға) арналған контейнерге салыңыз немесе Kazakhstan Waste Recycling (KWR) сияқты қабылдау пунктіне өткізіңіз.",
+        "notes": "Сусын, сүт және күнбағыс майы бөтелкелері қабылданады; олар бүтін әрі таза болуы керек. Пункттер туралы мәлімет 2023 жылғы ақпандағы шолудан: барар алдында жұмыс уақытын нақтылаңыз."
+      }
+    }
+  },
+  {
+    "id": "detergent-bottle",
+    "item": "Shampoo or detergent bottle",
+    "aliases": ["shampoo bottle", "detergent bottle", "cleaning product bottle", "dish soap bottle", "shower gel bottle"],
+    "bin": "Recycling: plastic",
+    "instruction": "Empty it and rinse out the leftovers. Put it in a recycling container for dry waste or take it to a recycling point.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Бутылка от шампуня или моющего средства",
+        "aliases": ["флакон шампуня", "бутылка от средства для мытья посуды", "бытовая химия", "гель для душа"],
+        "bin": "Вторсырьё: пластик",
+        "instruction": "Опустошите и смойте остатки. Выбросьте в контейнер для вторсырья или сдайте в пункт приёма."
+      },
+      "kk": {
+        "item": "Сусабын немесе жуғыш зат бөтелкесі",
+        "aliases": ["сусабын бөтелкесі", "ыдыс жуғыш бөтелкесі", "тұрмыстық химия", "душ гелі"],
+        "bin": "Қайта өңдеу: пластик",
+        "instruction": "Босатып, қалдығын шайып тастаңыз. Қайталама шикізат контейнеріне салыңыз немесе қабылдау пунктіне өткізіңіз."
+      }
+    }
+  },
+  {
+    "id": "plastic-food-container",
+    "item": "Plastic food container",
+    "aliases": ["takeaway box", "food packaging", "yogurt cup", "plastic tray", "salad box"],
+    "bin": "Recycling: plastic",
+    "instruction": "Remove leftover food and rinse it. Clean plastic food packaging goes in a recycling container for dry waste.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Пластиковый контейнер для еды",
+        "aliases": ["контейнер навынос", "пищевая упаковка", "стаканчик от йогурта", "пластиковый лоток"],
+        "bin": "Вторсырьё: пластик",
+        "instruction": "Удалите остатки еды и ополосните. Чистая пластиковая пищевая упаковка — в контейнер для вторсырья."
+      },
+      "kk": {
+        "item": "Пластик тағам контейнері",
+        "aliases": ["тағам қорабы", "тағам орамы", "йогурт стақаны", "пластик науа"],
+        "bin": "Қайта өңдеу: пластик",
+        "instruction": "Тағам қалдығын алып, шайыңыз. Таза пластик тағам орамын қайталама шикізат контейнеріне салыңыз."
+      }
+    }
+  },
+  {
+    "id": "cardboard-box",
+    "item": "Cardboard box",
+    "aliases": ["cardboard", "delivery box", "corrugated cardboard", "shoe box", "carton box"],
+    "bin": "Recycling: paper",
+    "instruction": "Flatten it. Put it in a recycling container or take it to a paper recycler such as KWR or Tekhnologiya A.",
+    "notes": "Point details are from a February 2023 guide, so check hours before going.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Картонная коробка",
+        "aliases": ["картон", "коробка от доставки", "гофрокартон", "коробка из-под обуви"],
+        "bin": "Вторсырьё: бумага",
+        "instruction": "Сложите коробку. Выбросьте в контейнер для вторсырья или сдайте в пункт приёма макулатуры, например KWR или «Технология А».",
+        "notes": "Данные о пунктах из обзора февраля 2023 года: уточните часы работы перед визитом."
+      },
+      "kk": {
+        "item": "Картон қорап",
+        "aliases": ["картон", "жеткізу қорабы", "гофрокартон", "аяқкиім қорабы"],
+        "bin": "Қайта өңдеу: қағаз",
+        "instruction": "Қорапты жиып, жалпақ қылыңыз. Қайталама шикізат контейнеріне салыңыз немесе KWR, «Технология А» сияқты қағаз қабылдау пунктіне өткізіңіз.",
+        "notes": "Пункттер туралы мәлімет 2023 жылғы ақпандағы шолудан: барар алдында жұмыс уақытын нақтылаңыз."
+      }
+    }
+  },
+  {
+    "id": "paper",
+    "item": "Paper, newspapers and magazines",
+    "aliases": ["paper", "newspaper", "magazine", "notebook", "office paper", "documents", "books", "flyers"],
+    "bin": "Recycling: paper",
+    "instruction": "Put paper in a recycling container or take it to a paper recycler such as Tekhnologiya A, which accepts newspapers, magazines, documents, advertising print and books.",
+    "notes": "Point details are from a February 2023 guide, so check hours before going.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Бумага, газеты и журналы",
+        "aliases": ["бумага", "газета", "журнал", "тетрадь", "офисная бумага", "документы", "книги", "листовки"],
+        "bin": "Вторсырьё: бумага",
+        "instruction": "Бумагу выбросьте в контейнер для вторсырья или сдайте в пункт приёма макулатуры, например «Технология А»: там принимают газеты, журналы, документы, рекламную продукцию и книги.",
+        "notes": "Данные о пунктах из обзора февраля 2023 года: уточните часы работы перед визитом."
+      },
+      "kk": {
+        "item": "Қағаз, газет және журналдар",
+        "aliases": ["қағаз", "газет", "журнал", "дәптер", "кеңсе қағазы", "құжаттар", "кітаптар", "парақшалар"],
+        "bin": "Қайта өңдеу: қағаз",
+        "instruction": "Қағазды қайталама шикізат контейнеріне салыңыз немесе «Технология А» сияқты қағаз қабылдау пунктіне өткізіңіз: онда газет, журнал, құжат, жарнамалық өнім және кітап қабылдайды.",
+        "notes": "Пункттер туралы мәлімет 2023 жылғы ақпандағы шолудан: барар алдында жұмыс уақытын нақтылаңыз."
+      }
+    }
+  },
+  {
+    "id": "tin-can",
+    "item": "Tin can",
+    "aliases": ["food can", "canned food tin", "metal can", "iron can"],
+    "bin": "Recycling: metal",
+    "instruction": "Empty and rinse it. Whole, clean tin, iron or aluminium cans go in a recycling container for dry waste.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Консервная банка",
+        "aliases": ["жестяная банка", "банка из-под консервов", "металлическая банка"],
+        "bin": "Вторсырьё: металл",
+        "instruction": "Опустошите и ополосните. Целые и чистые жестяные, железные или алюминиевые банки — в контейнер для вторсырья."
+      },
+      "kk": {
+        "item": "Консерві банкасы",
+        "aliases": ["қаңылтыр банка", "темір банка", "металл банка"],
+        "bin": "Қайта өңдеу: металл",
+        "instruction": "Босатып, шайыңыз. Бүтін әрі таза қаңылтыр, темір немесе алюминий банкаларды қайталама шикізат контейнеріне салыңыз."
+      }
+    }
+  },
+  {
+    "id": "aluminium-can",
+    "item": "Aluminium drink can",
+    "aliases": ["soda can", "beer can", "energy drink can", "aluminum can", "drink can"],
+    "bin": "Recycling: metal",
+    "instruction": "Empty it. Drop it into a can-return machine (fandomat) such as Freedom or Sparklo, or take it to a recycling point such as Kazakhstan Waste Recycling (KWR).",
+    "notes": "Locations are on the ECO.ALM drop-off map.",
+    "source": { "title": "ECO.ALM: Recycling Guide for Almaty (drop-off map)", "url": "https://ecoalm.com/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Алюминиевая банка от напитка",
+        "aliases": ["банка от газировки", "банка из-под пива", "банка от энергетика", "жестянка"],
+        "bin": "Вторсырьё: металл",
+        "instruction": "Опустошите. Сдайте в фандомат (например, Freedom или Sparklo) или в пункт приёма вторсырья, например Kazakhstan Waste Recycling (KWR).",
+        "notes": "Адреса есть на карте пунктов приёма ECO.ALM."
+      },
+      "kk": {
+        "item": "Сусын алюминий банкасы",
+        "aliases": ["газдалған су банкасы", "сыра банкасы", "энергетик банкасы"],
+        "bin": "Қайта өңдеу: металл",
+        "instruction": "Босатыңыз. Фандоматқа (мысалы, Freedom немесе Sparklo) салыңыз немесе Kazakhstan Waste Recycling (KWR) сияқты қабылдау пунктіне өткізіңіз.",
+        "notes": "Мекенжайлар ECO.ALM қабылдау пункттері картасында бар."
+      }
+    }
+  },
+  {
+    "id": "paper-cup",
+    "item": "Paper coffee cup",
+    "aliases": ["coffee cup", "takeaway cup", "paper cup", "disposable cup", "tea cup"],
+    "bin": "General waste",
+    "instruction": "Put it in general waste. Paper cups are not accepted with paper recycling in Almaty.",
+    "notes": "A reusable cup avoids this waste completely.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Бумажный стаканчик от кофе",
+        "aliases": ["стаканчик от кофе", "стакан навынос", "бумажный стакан", "одноразовый стакан"],
+        "bin": "Смешанные отходы",
+        "instruction": "Выбросьте в обычный мусор. Бумажные стаканчики в Алматы не принимают вместе с макулатурой.",
+        "notes": "Многоразовая кружка помогает вообще обойтись без этого мусора."
+      },
+      "kk": {
+        "item": "Кофеге арналған қағаз стақан",
+        "aliases": ["кофе стақаны", "алып кететін стақан", "қағаз стақан", "бір реттік стақан"],
+        "bin": "Аралас қалдықтар",
+        "instruction": "Кәдімгі қоқысқа тастаңыз. Алматыда қағаз стақандар қағаз қалдықтарымен бірге қабылданбайды.",
+        "notes": "Көп рет қолданылатын кесе бұл қалдықтан мүлде құтқарады."
+      }
+    }
+  },
+  {
+    "id": "napkins-receipts",
+    "item": "Napkins, paper towels and receipts",
+    "aliases": ["napkin", "tissue", "paper towel", "receipt", "photo", "laminated paper"],
+    "bin": "General waste",
+    "instruction": "Put them in general waste. Napkins, paper towels, receipts, laminated paper and photos are not sorted with paper.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Салфетки, бумажные полотенца и чеки",
+        "aliases": ["салфетка", "бумажное полотенце", "чек", "фотография", "ламинированная бумага"],
+        "bin": "Смешанные отходы",
+        "instruction": "Выбросьте в обычный мусор. Салфетки, бумажные полотенца, чеки, ламинированную бумагу и фотографии не сортируют вместе с макулатурой."
+      },
+      "kk": {
+        "item": "Майлықтар, қағаз сүлгілер және чектер",
+        "aliases": ["майлық", "қағаз сүлгі", "чек", "фотосурет", "ламинацияланған қағаз"],
+        "bin": "Аралас қалдықтар",
+        "instruction": "Кәдімгі қоқысқа тастаңыз. Майлықтар, қағаз сүлгілер, чектер, ламинацияланған қағаз және фотосуреттер қағазбен бірге сұрыпталмайды."
+      }
+    }
+  },
+  {
+    "id": "ceramics",
+    "item": "Ceramics and crystal",
+    "aliases": ["broken plate", "mug", "plate", "porcelain", "faience", "crystal glass", "dishes"],
+    "bin": "General waste",
+    "instruction": "Put them in general waste. Ceramics, faience and crystal are not recyclable.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Керамика и хрусталь",
+        "aliases": ["разбитая тарелка", "кружка", "тарелка", "фарфор", "фаянс", "хрусталь", "посуда"],
+        "bin": "Смешанные отходы",
+        "instruction": "Выбросьте в обычный мусор. Керамика, фаянс и хрусталь не перерабатываются."
+      },
+      "kk": {
+        "item": "Керамика және хрусталь",
+        "aliases": ["сынған тәрелке", "саптыаяқ", "тәрелке", "фарфор", "фаянс", "хрусталь", "ыдыс"],
+        "bin": "Аралас қалдықтар",
+        "instruction": "Кәдімгі қоқысқа тастаңыз. Керамика, фаянс және хрусталь қайта өңделмейді."
+      }
+    }
+  },
+  {
+    "id": "glass-bottle-jar",
+    "item": "Glass bottle or jar",
+    "aliases": ["glass jar", "glass bottle", "wine bottle", "beer bottle", "jam jar"],
+    "bin": "Recycling: glass",
+    "instruction": "Rinse it and remove the cap and label. Take it to a point that accepts glass, for example Ecosen (whole bottles only) or Amiran shops, which take dairy bottles and glass containers.",
+    "notes": "From a September 2023 guide; contact the point before going.",
+    "source": { "title": "Sxodim (2023): 8 мест в Алматы, куда можно сдать вторичное сырьё", "url": "https://sxodim.com/almaty/article/kuda-sdat-lekarstva-batareiki-steklo-i-mnogoe-drugoe" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Стеклянная бутылка или банка",
+        "aliases": ["стеклянная банка", "стеклянная бутылка", "бутылка из-под вина", "бутылка из-под пива", "банка из-под варенья"],
+        "bin": "Вторсырьё: стекло",
+        "instruction": "Ополосните, снимите крышку и этикетку. Сдайте в пункт, который принимает стекло, например Ecosen (только целые бутылки) или магазины «Амиран», где принимают молочные бутылки и стеклотару.",
+        "notes": "Данные из обзора сентября 2023 года: перед визитом свяжитесь с пунктом."
+      },
+      "kk": {
+        "item": "Шыны бөтелке немесе банка",
+        "aliases": ["шыны банка", "шыны бөтелке", "шарап бөтелкесі", "сыра бөтелкесі", "тосап банкасы"],
+        "bin": "Қайта өңдеу: шыны",
+        "instruction": "Шайып, қақпағы мен затбелгісін алыңыз. Шыны қабылдайтын пунктке өткізіңіз, мысалы Ecosen (тек бүтін бөтелкелер) немесе сүт бөтелкелері мен шыны ыдыс қабылдайтын «Амиран» дүкендері.",
+        "notes": "Мәлімет 2023 жылғы қыркүйектегі шолудан: барар алдында пунктпен хабарласыңыз."
+      }
+    }
+  },
+  {
+    "id": "broken-glass",
+    "item": "Broken glass",
+    "aliases": ["glass shards", "broken bottle", "cullet", "broken jar"],
+    "bin": "Recycling: glass",
+    "instruction": "GlassTrade accepts broken glass (cullet) as well as glass containers.",
+    "notes": "From a February 2023 guide; contact GlassTrade before going.",
+    "source": { "title": "The Steppe (2023): Куда сдавать отходы на переработку в Алматы", "url": "https://the-steppe.com/gorod/kuda-sdavat-othody-na-pererabotku-v-almaty-eko-osoznannost-kak-novyy-trend" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Битое стекло",
+        "aliases": ["осколки", "разбитая бутылка", "стеклобой", "разбитая банка"],
+        "bin": "Вторсырьё: стекло",
+        "instruction": "GlassTrade принимает стеклобой (битое стекло), а также стеклотару.",
+        "notes": "Данные из обзора февраля 2023 года: перед визитом свяжитесь с GlassTrade."
+      },
+      "kk": {
+        "item": "Сынған шыны",
+        "aliases": ["шыны сынықтары", "сынған бөтелке", "шыны қиқымы", "сынған банка"],
+        "bin": "Қайта өңдеу: шыны",
+        "instruction": "GlassTrade сынған шыныны (шыны қиқымын) және шыны ыдысты қабылдайды.",
+        "notes": "Мәлімет 2023 жылғы ақпандағы шолудан: барар алдында GlassTrade-пен хабарласыңыз."
+      }
+    }
+  },
+  {
+    "id": "expired-medicines",
+    "item": "Expired medicines",
+    "aliases": ["medicine", "pills", "tablets", "drugs", "old medication", "syrup", "ointment", "ampoules"],
+    "bin": "Polyclinic box",
+    "instruction": "Do not throw them in the bin. Pack them in a sealed bag and take them to the collection box in a city polyclinic: tablets, ointments, syrups and ampoules are accepted.",
+    "notes": "Boxes were installed in 36 city polyclinics in June 2025. Syringes, needles and anything that touched blood are not accepted.",
+    "source": { "title": "Bizmedia.kz (2025): Не выбрасывайте таблетки в мусор: в Алматы открыли пункты приема лекарств", "url": "https://bizmedia.kz/2025-06-10-ne-vybrasyvajte-tabletki-v-musor-v-almaty-otkryli-punkty-priema-lekarstv/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Просроченные лекарства",
+        "aliases": ["лекарства", "таблетки", "медикаменты", "сироп", "мазь", "ампулы"],
+        "bin": "Бокс в поликлинике",
+        "instruction": "Не выбрасывайте в мусор. Упакуйте в плотный пакет и отнесите в бокс для приёма лекарств в городской поликлинике: принимают таблетки, мази, сиропы и ампулы.",
+        "notes": "Боксы установили в 36 городских поликлиниках в июне 2025 года. Шприцы, иглы и всё, что контактировало с кровью, не принимают."
+      },
+      "kk": {
+        "item": "Мерзімі өткен дәрілер",
+        "aliases": ["дәрі", "таблеткалар", "дәрі-дәрмек", "сироп", "жақпамай", "ампулалар"],
+        "bin": "Емханадағы бокс",
+        "instruction": "Қоқысқа тастамаңыз. Тығыз пакетке салып, қалалық емханадағы дәрі қабылдау боксына апарыңыз: таблеткалар, жақпамайлар, сироптар мен ампулалар қабылданады.",
+        "notes": "Бокстар 2025 жылғы маусымда 36 қалалық емханаға орнатылды. Шприцтер, инелер және қанмен жанасқан заттар қабылданбайды."
+      }
+    }
+  },
+  {
+    "id": "old-clothes",
+    "item": "Old clothes and textiles",
+    "aliases": ["clothes", "t-shirt", "jeans", "textile", "fabric", "bed linen", "towels"],
+    "bin": "Textile container",
+    "instruction": "Pack dry clothes in a bag and put it in a FABRIQA textile container. If the container is full, do not leave the bag next to it.",
+    "notes": "Most collected textile becomes wiping rags and about 10% goes to charity. In 2026 the network shrank to about 25 containers.",
+    "source": { "title": "Almaty.tv (2026): В Алматы за год собрали около 700 тонн текстиля для переработки", "url": "https://almaty.tv/ru/news/ekonomika/v-almaty-za-god-sobrali-okolo-700-tonn-tekstila-dla-pererabotki" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Старая одежда и текстиль",
+        "aliases": ["одежда", "футболка", "джинсы", "текстиль", "ткань", "постельное бельё", "полотенца"],
+        "bin": "Контейнер для текстиля",
+        "instruction": "Сложите сухую одежду в пакет и опустите в контейнер FABRIQA для текстиля. Если контейнер полный, не оставляйте пакет рядом.",
+        "notes": "Большая часть текстиля идёт на ветошь, около 10% — на благотворительность. В 2026 году контейнеров стало около 25."
+      },
+      "kk": {
+        "item": "Ескі киім және тоқыма",
+        "aliases": ["киім", "футболка", "джинсы", "тоқыма", "мата", "төсек жаймасы", "сүлгілер"],
+        "bin": "Тоқыма контейнері",
+        "instruction": "Құрғақ киімді пакетке салып, FABRIQA тоқыма контейнеріне салыңыз. Контейнер толы болса, пакетті қасына қалдырмаңыз.",
+        "notes": "Жиналған тоқыманың көбі сүрту шүберегіне айналады, шамамен 10%-ы қайырымдылыққа беріледі. 2026 жылы контейнерлер саны шамамен 25-ке дейін азайды."
+      }
+    }
+  },
+  {
+    "id": "batteries",
+    "item": "Batteries",
+    "aliases": ["battery", "AA battery", "AAA battery", "button cell", "accumulator"],
+    "bin": "Hazardous: special point",
+    "instruction": "Do not put them in the general bin. Take them to a battery collection point: the ECO.ALM map lists Voltman stores, AlatauEkoVtor points and EcoLog Kazakhstan.",
+    "source": { "title": "ECO.ALM: Recycling Guide for Almaty (drop-off map)", "url": "https://ecoalm.com/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Батарейки",
+        "aliases": ["батарейка", "пальчиковые батарейки", "мизинчиковые батарейки", "аккумулятор"],
+        "bin": "Опасные: спецпункт",
+        "instruction": "Не выбрасывайте в общий мусор. Сдайте в пункт приёма батареек: на карте ECO.ALM есть магазины Voltman, пункты «АлатауЭкоВтор» и EcoLog Kazakhstan."
+      },
+      "kk": {
+        "item": "Батарейкалар",
+        "aliases": ["батарейка", "саусақ батарейка", "аккумулятор"],
+        "bin": "Қауіпті: арнайы пункт",
+        "instruction": "Жалпы қоқысқа тастамаңыз. Батарейка қабылдау пунктіне өткізіңіз: ECO.ALM картасында Voltman дүкендері, «АлатауЭкоВтор» пункттері және EcoLog Kazakhstan бар."
+      }
+    }
+  },
+  {
+    "id": "electronics",
+    "item": "Old phone, charger or small electronics",
+    "aliases": ["phone", "smartphone", "charger", "cable", "headphones", "laptop", "electronics", "e-waste", "remote control"],
+    "bin": "Special collection",
+    "instruction": "Do not put it in the general bin. Take it to an e-waste collection point: the ECO.ALM map lists AlatauEkoVtor points, EcoLog Kazakhstan and PromTekhnoResursKZ (Seifullin Ave 284).",
+    "notes": "Delete your personal data from phones and laptops first.",
+    "source": { "title": "ECO.ALM: Recycling Guide for Almaty (drop-off map)", "url": "https://ecoalm.com/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Старый телефон, зарядка или мелкая электроника",
+        "aliases": ["телефон", "смартфон", "зарядка", "кабель", "наушники", "ноутбук", "электроника", "пульт"],
+        "bin": "Спецсбор",
+        "instruction": "Не выбрасывайте в общий мусор. Сдайте в пункт приёма электроники: на карте ECO.ALM есть пункты «АлатауЭкоВтор», EcoLog Kazakhstan и ПромТехноРесурсKZ (пр. Сейфуллина, 284).",
+        "notes": "Сначала удалите личные данные с телефона или ноутбука."
+      },
+      "kk": {
+        "item": "Ескі телефон, зарядтағыш немесе ұсақ электроника",
+        "aliases": ["телефон", "смартфон", "зарядтағыш", "кабель", "құлаққап", "ноутбук", "электроника", "пульт"],
+        "bin": "Арнайы жинау",
+        "instruction": "Жалпы қоқысқа тастамаңыз. Электроника қабылдау пунктіне өткізіңіз: ECO.ALM картасында «АлатауЭкоВтор» пункттері, EcoLog Kazakhstan және ПромТехноРесурсKZ (Сейфуллин даңғ., 284) бар.",
+        "notes": "Алдымен телефон не ноутбуктегі жеке деректерді өшіріңіз."
+      }
+    }
+  },
+  {
+    "id": "mercury-thermometer",
+    "item": "Mercury thermometer",
+    "aliases": ["thermometer", "mercury", "broken thermometer", "glass thermometer"],
+    "bin": "Hazardous: special point",
+    "instruction": "Never put it in the bin, even if it is broken: it contains mercury. Hand it to a specialised collector; in 2023 the city's ecology department named MVE Arna as the company that collects thermometers.",
+    "notes": "Information is from August 2023; call the company before going.",
+    "source": { "title": "El.kz (2023): Куда можно сдать ртутьсодержащие лампы и медицинские отходы в Алматы", "url": "https://el.kz/ru/kuda-mozhno-sdat-rtutsoderzhaschie-lampy-i-meditsinskie-othody-v-almaty_84867/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Ртутный градусник",
+        "aliases": ["градусник", "термометр", "ртуть", "разбитый градусник"],
+        "bin": "Опасные: спецпункт",
+        "instruction": "Никогда не выбрасывайте в мусор, даже разбитый: в нём ртуть. Сдайте специализированной организации: в 2023 году управление экологии города назвало ТОО «МВЭ Арна» компанией, которая собирает градусники.",
+        "notes": "Информация на август 2023 года: перед визитом позвоните."
+      },
+      "kk": {
+        "item": "Сынапты термометр",
+        "aliases": ["термометр", "градусник", "сынап", "сынған термометр"],
+        "bin": "Қауіпті: арнайы пункт",
+        "instruction": "Сынса да, ешқашан қоқысқа тастамаңыз: ішінде сынап бар. Арнайы ұйымға өткізіңіз: 2023 жылы қаланың экология басқармасы термометрлерді жинайтын компания ретінде «МВЭ Арна» ЖШС-ын атады.",
+        "notes": "Ақпарат 2023 жылғы тамыздағы: барар алдында қоңырау шалыңыз."
+      }
+    }
+  },
+  {
+    "id": "fluorescent-lamp",
+    "item": "Energy-saving or fluorescent lamp",
+    "aliases": ["light bulb", "energy saving bulb", "fluorescent tube", "CFL", "lamp", "mercury lamp"],
+    "bin": "Hazardous: special point",
+    "instruction": "Do not put it in the bin: it contains mercury. The city's ecology department names Topan and Promtekhnoresurs as collectors of mercury-containing devices, and EcoAlmaty collected lamps from residents in 2022.",
+    "notes": "Information is from August 2023; call before going.",
+    "source": { "title": "El.kz (2023): Куда можно сдать ртутьсодержащие лампы и медицинские отходы в Алматы", "url": "https://el.kz/ru/kuda-mozhno-sdat-rtutsoderzhaschie-lampy-i-meditsinskie-othody-v-almaty_84867/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Энергосберегающая или люминесцентная лампа",
+        "aliases": ["лампочка", "энергосберегающая лампа", "люминесцентная лампа", "ртутная лампа", "лампа дневного света"],
+        "bin": "Опасные: спецпункт",
+        "instruction": "Не выбрасывайте в мусор: в лампе ртуть. Управление экологии города называет сборщиками ртутьсодержащих приборов ТОО «Топан» и «Промтехноресурс»; ТОО «EcoAlmaty» в 2022 году принимало лампы у жителей.",
+        "notes": "Информация на август 2023 года: перед визитом позвоните."
+      },
+      "kk": {
+        "item": "Энергия үнемдейтін немесе люминесцентті шам",
+        "aliases": ["шам", "энергия үнемдейтін шам", "люминесцентті шам", "сынапты шам", "күндізгі жарық шамы"],
+        "bin": "Қауіпті: арнайы пункт",
+        "instruction": "Қоқысқа тастамаңыз: шамның ішінде сынап бар. Қаланың экология басқармасы сынапты құрылғыларды жинаушылар ретінде «Топан» және «Промтехноресурс» ЖШС-ын атайды; «EcoAlmaty» ЖШС 2022 жылы тұрғындардан шам қабылдаған.",
+        "notes": "Ақпарат 2023 жылғы тамыздағы: барар алдында қоңырау шалыңыз."
+      }
+    }
+  },
+  {
+    "id": "tetra-pak",
+    "item": "Juice or milk carton (Tetra Pak)",
+    "aliases": ["tetra pak", "tetrapak", "juice box", "milk carton", "drink carton"],
+    "bin": "Special collection",
+    "instruction": "Take it to a point that accepts Tetra Pak: the ECO.ALM map lists AlatauEkoVtor on Baizakov Street, Kazakhstan Waste Recycling (KWR) and EcoSen.",
+    "notes": "EcoSen's locations change; check before going.",
+    "source": { "title": "ECO.ALM: Recycling Guide for Almaty (drop-off map)", "url": "https://ecoalm.com/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Пакет от сока или молока (тетрапак)",
+        "aliases": ["тетрапак", "пакет от сока", "пакет от молока", "коробка от сока"],
+        "bin": "Спецсбор",
+        "instruction": "Сдайте в пункт, который принимает тетрапак: на карте ECO.ALM это «АлатауЭкоВтор» на Байзакова, Kazakhstan Waste Recycling (KWR) и EcoSen.",
+        "notes": "Локации EcoSen меняются: уточняйте перед визитом."
+      },
+      "kk": {
+        "item": "Шырын немесе сүт қорабы (тетрапак)",
+        "aliases": ["тетрапак", "шырын қорабы", "сүт қорабы", "сусын қорабы"],
+        "bin": "Арнайы жинау",
+        "instruction": "Тетрапак қабылдайтын пунктке өткізіңіз: ECO.ALM картасында бұл Байзақов көшесіндегі «АлатауЭкоВтор», Kazakhstan Waste Recycling (KWR) және EcoSen.",
+        "notes": "EcoSen орналасқан жерлері өзгеріп тұрады: барар алдында нақтылаңыз."
+      }
+    }
+  },
+  {
+    "id": "styrofoam",
+    "item": "Styrofoam (polystyrene foam)",
+    "aliases": ["styrofoam", "foam", "polystyrene", "foam box", "foam tray", "packing foam"],
+    "bin": "Special collection",
+    "instruction": "Take it to a point that accepts polystyrene foam: the ECO.ALM map lists AlatauEkoVtor on Baizakov Street, Rocket Plastic and EcoSen.",
+    "notes": "Rocket Plastic and EcoSen locations change; check their Instagram before going.",
+    "source": { "title": "ECO.ALM: Recycling Guide for Almaty (drop-off map)", "url": "https://ecoalm.com/" },
+    "last_checked": "2026-11-30",
+    "i18n": {
+      "ru": {
+        "item": "Пенопласт",
+        "aliases": ["пенопласт", "полистирол", "лоток из пенопласта", "упаковочный пенопласт"],
+        "bin": "Спецсбор",
+        "instruction": "Сдайте в пункт, который принимает пенопласт: на карте ECO.ALM это «АлатауЭкоВтор» на Байзакова, Rocket Plastic и EcoSen.",
+        "notes": "Точки Rocket Plastic и EcoSen меняются: уточняйте в их Instagram перед визитом."
+      },
+      "kk": {
+        "item": "Пенопласт",
+        "aliases": ["пенопласт", "полистирол", "пенопласт науа", "қаптама пенопласт"],
+        "bin": "Арнайы жинау",
+        "instruction": "Пенопласт қабылдайтын пунктке өткізіңіз: ECO.ALM картасында бұл Байзақов көшесіндегі «АлатауЭкоВтор», Rocket Plastic және EcoSen.",
+        "notes": "Rocket Plastic пен EcoSen орындары өзгеріп тұрады: барар алдында Instagram парақшаларынан нақтылаңыз."
+      }
+    }
+  }
+]

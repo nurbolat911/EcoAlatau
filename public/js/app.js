@@ -3,9 +3,7 @@ import { createTracker, initGA } from "./tracker.js";
 import { searchCards } from "./search.js";
 import { upcomingEvents } from "./events.js";
 import { aqiBand, loadAqi } from "./air.js";
-
-initGA();
-const track = createTracker();
+import { LANGS, LANG_LABELS, formatDate, pick, resolveLang, t } from "./i18n.js";
 
 // ---------- helpers ----------
 // DOM is built with textContent only (never innerHTML) so data files cannot inject markup.
@@ -45,159 +43,331 @@ function localStore() {
     return undefined;
   }
 }
+const store = localStore();
+const safeGet = (k) => {
+  try {
+    return store?.getItem(k) ?? null;
+  } catch {
+    return null;
+  }
+};
+const safeSet = (k, v) => {
+  try {
+    store?.setItem(k, v);
+  } catch {
+    /* per-viewer convenience only */
+  }
+};
 
-const fmtDateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Almaty" });
-const fmtDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Almaty" });
-const formatWhen = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate.format(new Date(`${v}T12:00:00+05:00`)) : fmtDateTime.format(new Date(v)));
+// ---------- state ----------
+const state = {
+  lang: resolveLang({ urlParam: new URLSearchParams(location.search).get("lang"), saved: safeGet("ea_lang") }),
+  cards: null,
+  cardsError: false,
+  events: null,
+  eventsError: false,
+  air: null,
+  advice: null,
+  query: "",
+};
+
+initGA();
+const track = createTracker({ context: () => ({ lang: state.lang }) });
+const tr = (key, vars) => t(state.lang, key, vars);
+
+function formatWhen(value) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(new Date(`${value}T12:00:00+05:00`), state.lang, { withTime: false });
+  return formatDate(new Date(value), state.lang);
+}
+
+// ---------- theme ----------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const currentTheme = () => document.documentElement.dataset.theme || (darkQuery.matches ? "dark" : "light");
+
+function toggleTheme() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  safeSet("ea_theme", next);
+  track("site", "theme_change", { to: next });
+  renderControls();
+}
+darkQuery.addEventListener?.("change", () => renderControls());
+
+// ---------- language ----------
+function setLang(lang) {
+  if (!LANGS.includes(lang) || lang === state.lang) return;
+  state.lang = lang;
+  safeSet("ea_lang", lang);
+  const url = new URL(location.href);
+  url.searchParams.set("lang", lang);
+  history.replaceState(null, "", url);
+  track("site", "language_change", { to: lang });
+  renderAll();
+}
+
+function renderControls() {
+  const root = document.getElementById("controls");
+  const langs = h(
+    "div",
+    { class: "seg", role: "group", "aria-label": tr("lang_label") },
+    LANGS.map((l) =>
+      h("button", { type: "button", class: "seg-btn", lang: l, "aria-pressed": String(l === state.lang), onclick: () => setLang(l) }, LANG_LABELS[l]),
+    ),
+  );
+  const dark = currentTheme() === "dark";
+  const label = tr(dark ? "theme_light" : "theme_dark");
+  const theme = h("button", { type: "button", class: "icon-btn", "aria-label": label, title: label, onclick: toggleTheme }, dark ? "☀" : "☾");
+  root.replaceChildren(langs, theme);
+}
+
+function applyStatic() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = tr(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", tr(el.dataset.i18nAria));
+  });
+}
 
 // ---------- Eco-Wiki ----------
-async function initWiki() {
-  const root = document.getElementById("wiki-root");
-  let cards;
-  try {
-    cards = await fetchJson("data/wiki.json");
-  } catch {
-    root.replaceChildren(h("p", { class: "notice" }, "The guide could not be loaded. Please refresh the page."));
+const wiki = { voted: new Set(), lastTracked: "", timer: 0 };
+
+function setupWiki() {
+  wiki.root = document.getElementById("wiki-root");
+  wiki.input = h("input", { id: "wiki-q", type: "search", autocomplete: "off" });
+  wiki.status = h("p", { class: "muted", "aria-live": "polite" });
+  wiki.list = h("div", { class: "cards" });
+  wiki.input.addEventListener("input", () => {
+    state.query = wiki.input.value.trim();
+    renderWikiList();
+    clearTimeout(wiki.timer);
+    wiki.timer = setTimeout(trackSearch, 800);
+  });
+  wiki.form = h(
+    "form",
+    {
+      role: "search",
+      onsubmit: (e) => {
+        e.preventDefault();
+        clearTimeout(wiki.timer);
+        state.query = wiki.input.value.trim();
+        renderWikiList();
+        trackSearch();
+      },
+    },
+    wiki.input,
+  );
+}
+
+function trackSearch() {
+  const q = state.query;
+  if (!state.cards || q.length < 2 || q === wiki.lastTracked) return;
+  wiki.lastTracked = q;
+  const n = searchCards(state.cards, q).length;
+  track("wiki", "search", { query: q, results: n });
+  if (n === 0) track("wiki", "search_no_results", { query: q });
+}
+
+function wikiCard(c) {
+  const body = h("div", { class: "card-body" });
+  body.append(h("p", {}, pick(c, "instruction", state.lang)));
+  const notes = pick(c, "notes", state.lang);
+  if (notes) body.append(h("p", { class: "muted" }, notes));
+  body.append(
+    h(
+      "p",
+      { class: "muted small" },
+      `${tr("source")}: `,
+      h("a", { href: safeUrl(c.source.url), target: "_blank", rel: "noopener noreferrer" }, c.source.title),
+      ` · ${tr("checked", { date: c.last_checked })}`,
+    ),
+  );
+
+  const fb = h("div", { class: "feedback" });
+  if (wiki.voted.has(c.id)) {
+    fb.append(h("span", {}, tr("thanks")));
+  } else {
+    const vote = (helpful) => () => {
+      if (wiki.voted.has(c.id)) return;
+      wiki.voted.add(c.id);
+      track("wiki", "feedback", { card_id: c.id, helpful, query: state.query });
+      fb.replaceChildren(h("span", {}, tr("thanks")));
+    };
+    fb.append(
+      h("span", {}, tr("helpful_q")),
+      h("button", { type: "button", class: "btn small", onclick: vote("yes") }, tr("yes")),
+      h("button", { type: "button", class: "btn small", onclick: vote("no") }, tr("no")),
+    );
+  }
+  body.append(fb);
+
+  const el = h("details", { class: "card" }, h("summary", {}, h("strong", {}, pick(c, "item", state.lang)), h("span", { class: "tag" }, pick(c, "bin", state.lang))), body);
+  el.addEventListener("toggle", () => {
+    if (el.open) track("wiki", "card_open", { card_id: c.id });
+  });
+  return el;
+}
+
+function renderWikiList() {
+  const cards = state.cards ?? [];
+  const q = state.query;
+  const shown = q ? searchCards(cards, q) : cards;
+  wiki.list.replaceChildren(...shown.map(wikiCard));
+  wiki.status.textContent = !cards.length
+    ? tr("wiki_empty")
+    : !q
+      ? tr("wiki_count", { n: cards.length })
+      : !shown.length
+        ? tr("wiki_not_found", { q })
+        : tr("wiki_results", { n: shown.length });
+}
+
+function renderWiki() {
+  if (state.cardsError) {
+    wiki.root.replaceChildren(h("p", { class: "notice" }, tr("wiki_load_error")));
     return;
   }
+  if (!state.cards) {
+    wiki.root.replaceChildren(h("p", { class: "muted" }, tr("loading")));
+    return;
+  }
+  wiki.input.placeholder = tr("search_placeholder");
+  wiki.input.setAttribute("aria-label", tr("search_label"));
+  if (!wiki.form.isConnected) wiki.root.replaceChildren(wiki.form, wiki.status, wiki.list);
+  renderWikiList();
+}
 
-  const input = h("input", { id: "wiki-q", type: "search", placeholder: "e.g. coffee cup, batteries", autocomplete: "off", "aria-label": "Search items" });
-  const status = h("p", { class: "muted", "aria-live": "polite" });
-  const list = h("div", { class: "cards" });
-  const voted = new Set();
-  let currentQuery = "";
-  let lastTracked = "";
-  let timer;
-
-  const card = (c) => {
-    const body = h("div", { class: "card-body" });
-    body.append(h("p", {}, c.instruction));
-    if (c.notes) body.append(h("p", { class: "muted" }, c.notes));
-    body.append(
-      h("p", { class: "muted small" }, "Source: ", h("a", { href: safeUrl(c.source.url), target: "_blank", rel: "noopener noreferrer" }, c.source.title), ` · checked ${c.last_checked}`),
-    );
-    const fb = h("div", { class: "feedback" }, h("span", {}, "Was this helpful?"));
-    const vote = (helpful) => () => {
-      if (voted.has(c.id)) return;
-      voted.add(c.id);
-      track("wiki", "feedback", { card_id: c.id, helpful, query: currentQuery });
-      fb.replaceChildren(h("span", {}, "Thanks for your feedback!"));
-    };
-    fb.append(h("button", { type: "button", class: "btn small", onclick: vote("yes") }, "Yes"), h("button", { type: "button", class: "btn small", onclick: vote("no") }, "No"));
-    body.append(fb);
-
-    const el = h("details", { class: "card" }, h("summary", {}, h("strong", {}, c.item), h("span", { class: "tag" }, c.bin)), body);
-    el.addEventListener("toggle", () => {
-      if (el.open) track("wiki", "card_open", { card_id: c.id });
-    });
-    return el;
-  };
-
-  const render = (query) => {
-    currentQuery = query.trim();
-    const shown = currentQuery ? searchCards(cards, currentQuery) : cards;
-    list.replaceChildren(...shown.map(card));
-    if (!cards.length) status.textContent = "No items in the guide yet.";
-    else if (!currentQuery) status.textContent = `${cards.length} items. Type to search.`;
-    else if (!shown.length) status.textContent = `We could not find "${currentQuery}" in the guide.`;
-    else status.textContent = `${shown.length} result${shown.length === 1 ? "" : "s"}.`;
-  };
-
-  const trackSearch = () => {
-    const q = currentQuery;
-    if (q.length < 2 || q === lastTracked) return;
-    lastTracked = q;
-    const n = searchCards(cards, q).length;
-    track("wiki", "search", { query: q, results: n });
-    if (n === 0) track("wiki", "search_no_results", { query: q });
-  };
-
-  input.addEventListener("input", () => {
-    render(input.value);
-    clearTimeout(timer);
-    timer = setTimeout(trackSearch, 800);
-  });
-  const form = h("form", { role: "search", onsubmit: (e) => { e.preventDefault(); clearTimeout(timer); render(input.value); trackSearch(); } }, input);
-
-  root.replaceChildren(form, status, list);
-  render("");
+async function loadWiki() {
+  try {
+    state.cards = await fetchJson("data/wiki.json");
+  } catch {
+    state.cardsError = true;
+  }
+  renderWiki();
 }
 
 // ---------- Air quality ----------
-async function initAir() {
+function renderAir() {
   const root = document.getElementById("air-root");
-  root.replaceChildren(h("p", { class: "muted" }, "Loading the latest reading…"));
-  const { state, data } = await loadAqi({ endpoint: CONFIG.AQI_ENDPOINT, storage: localStore() });
+  if (!state.air) {
+    root.replaceChildren(h("p", { class: "muted" }, tr("air_loading")));
+    return;
+  }
+  const { state: airState, data } = state.air;
   const band = data ? aqiBand(data.aqi) : null;
-  track("air", "data_shown", { state, band: band?.id });
-
   if (!data || !band) {
-    root.replaceChildren(h("p", { class: "notice" }, "Live air-quality data is unavailable right now. Please try again later."));
+    root.replaceChildren(h("p", { class: "notice" }, tr("air_unavailable")));
     return;
   }
 
-  const when = fmtDateTime.format(new Date(data.fetchedAt));
+  const when = formatWhen(data.fetchedAt);
+  const updated = tr("air_updated", { time: when }) + (data.source ? ` · ${tr("air_source", { source: data.source })}` : "");
   const out = [
-    h("div", { class: `aqi band-${band.id}` }, h("span", { class: "aqi-num" }, Math.round(data.aqi)), h("span", { class: "aqi-label" }, h("span", { class: "aqi-dot", "aria-hidden": "true" }), `AQI · ${band.label}`)),
-    data.pm25 != null ? h("p", { class: "muted" }, `PM2.5: ${data.pm25} µg/m³`) : null,
-    h("p", { class: "muted small" }, `Updated ${when} (Almaty time)${data.source ? ` · Source: ${data.source}` : ""}`),
+    h(
+      "div",
+      { class: `aqi band-${band.id}` },
+      h("span", { class: "aqi-num" }, Math.round(data.aqi)),
+      h("span", { class: "aqi-label" }, h("span", { class: "aqi-dot", "aria-hidden": "true" }), `AQI · ${tr(`band_${band.id}`)}`),
+    ),
+    data.pm25 != null ? h("p", { class: "muted" }, tr("pm25", { v: data.pm25 })) : null,
+    h("p", { class: "muted small" }, updated),
+    airState === "stale" ? h("p", { class: "notice" }, tr("air_stale", { time: when })) : null,
   ];
-  if (state === "stale") {
-    out.push(h("p", { class: "notice" }, `Live data could not be loaded. Showing the last known reading from ${when}.`));
-  }
 
-  try {
-    const advice = await fetchJson("data/aqi-advice.json");
-    const tips = advice?.tips?.[band.id];
-    if (Array.isArray(tips) && tips.length) {
-      const d = h("details", { class: "card" }, h("summary", {}, h("strong", {}, "What should I do?")), h("div", { class: "card-body" }, h("ul", {}, tips.map((t) => h("li", {}, t))), advice.source ? h("p", { class: "muted small" }, "Source: ", h("a", { href: safeUrl(advice.source.url), target: "_blank", rel: "noopener noreferrer" }, advice.source.title)) : null));
-      d.addEventListener("toggle", () => {
-        if (d.open) track("air", "advice_open", { band: band.id });
-      });
-      out.push(d);
-    }
-  } catch {
-    /* advice is optional; the reading is still shown */
+  const advice = state.advice;
+  const tips = advice?.i18n?.[state.lang]?.tips?.[band.id] ?? advice?.tips?.[band.id];
+  if (Array.isArray(tips) && tips.length) {
+    const d = h(
+      "details",
+      { class: "card" },
+      h("summary", {}, h("strong", {}, tr("advice_q"))),
+      h(
+        "div",
+        { class: "card-body" },
+        h("ul", {}, tips.map((tip) => h("li", {}, tip))),
+        advice.source
+          ? h("p", { class: "muted small" }, `${tr("source")}: `, h("a", { href: safeUrl(advice.source.url), target: "_blank", rel: "noopener noreferrer" }, advice.source.title))
+          : null,
+      ),
+    );
+    d.addEventListener("toggle", () => {
+      if (d.open) track("air", "advice_open", { band: band.id });
+    });
+    out.push(d);
   }
   root.replaceChildren(...out.filter(Boolean));
 }
 
+async function loadAir() {
+  const [air, advice] = await Promise.all([
+    loadAqi({ endpoint: CONFIG.AQI_ENDPOINT, storage: store }),
+    fetchJson("data/aqi-advice.json").catch(() => null),
+  ]);
+  state.air = air;
+  state.advice = advice;
+  const band = air.data ? aqiBand(air.data.aqi) : null;
+  track("air", "data_shown", { state: air.state, band: band?.id });
+  renderAir();
+}
+
 // ---------- Events ----------
-async function initEvents() {
+function renderEvents() {
   const root = document.getElementById("events-root");
-  let events;
-  try {
-    events = await fetchJson("data/events.json");
-  } catch {
-    root.replaceChildren(h("p", { class: "notice" }, "Events could not be loaded. Please refresh the page."));
+  if (state.eventsError) {
+    root.replaceChildren(h("p", { class: "notice" }, tr("events_error")));
     return;
   }
-  const upcoming = upcomingEvents(events);
+  if (!state.events) {
+    root.replaceChildren(h("p", { class: "muted" }, tr("loading")));
+    return;
+  }
+  const upcoming = upcomingEvents(state.events);
   if (!upcoming.length) {
-    root.replaceChildren(h("p", { class: "muted" }, "No upcoming events are listed at the moment."));
+    root.replaceChildren(h("p", { class: "muted" }, tr("events_empty")));
     return;
   }
-  const platformName = { telegram: "Telegram", instagram: "Instagram", website: "website" };
   root.replaceChildren(
     ...upcoming.map((e) =>
       h(
         "article",
         { class: "card event" },
-        h("h3", {}, e.title),
+        h("h3", {}, pick(e, "title", state.lang)),
         h("p", {}, formatWhen(e.date_start)),
-        h("p", {}, e.location),
-        h("p", { class: "muted small" }, `Organizer: ${e.organizer} · on ${platformName[e.platform] ?? e.platform}`),
-        h("a", { class: "btn primary", href: safeUrl(e.source_url), target: "_blank", rel: "noopener noreferrer", onclick: () => track("events", "click_organizer", { event_id: e.id, platform: e.platform }) }, "Go to organizer"),
+        h("p", {}, pick(e, "location", state.lang)),
+        h("p", { class: "muted small" }, tr("organizer_line", { org: e.organizer, platform: tr(`platform_${e.platform}`) })),
+        h(
+          "a",
+          {
+            class: "btn primary",
+            href: safeUrl(e.source_url),
+            target: "_blank",
+            rel: "noopener noreferrer",
+            onclick: () => track("events", "click_organizer", { event_id: e.id, platform: e.platform }),
+          },
+          tr("go_organizer"),
+        ),
       ),
     ),
   );
 }
 
+async function loadEvents() {
+  try {
+    state.events = await fetchJson("data/events.json");
+  } catch {
+    state.eventsError = true;
+  }
+  renderEvents();
+}
+
 // ---------- site-wide ----------
-function initSurveyLink() {
+function renderSurvey() {
   const slot = document.getElementById("survey-slot");
   if (!slot || !CONFIG.SURVEY_URL) return;
-  slot.replaceChildren(h("a", { href: safeUrl(CONFIG.SURVEY_URL), target: "_blank", rel: "noopener noreferrer", onclick: () => track("site", "survey_click") }, "Take our 2-minute survey"));
+  slot.replaceChildren(
+    h("a", { href: safeUrl(CONFIG.SURVEY_URL), target: "_blank", rel: "noopener noreferrer", onclick: () => track("site", "survey_click") }, tr("survey")),
+  );
 }
 
 function initSectionViews() {
@@ -217,9 +387,19 @@ function initSectionViews() {
   document.querySelectorAll("[data-part]").forEach((s) => io.observe(s));
 }
 
-track("site", "visit", { viewport: window.innerWidth < 700 ? "mobile" : "desktop" });
-initSurveyLink();
+function renderAll() {
+  applyStatic();
+  renderControls();
+  renderWiki();
+  renderAir();
+  renderEvents();
+  renderSurvey();
+}
+
+setupWiki();
+renderAll();
+track("site", "visit", { viewport: window.innerWidth < 700 ? "mobile" : "desktop", theme: currentTheme() });
 initSectionViews();
-initWiki();
-initAir();
-initEvents();
+loadWiki();
+loadAir();
+loadEvents();

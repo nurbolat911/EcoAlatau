@@ -29,6 +29,16 @@ test("a query with an unmatched word returns nothing (honest not-found)", () => 
   assert.deepEqual(searchCards(cards, "bottle spaceship"), []);
 });
 
+test("Russian and Kazakh queries find cards through translations", () => {
+  const withTr = [
+    { ...cards[0], i18n: { ru: { item: "Бумажный стаканчик", aliases: ["стакан от кофе"] }, kk: { item: "Қағаз стақан" } } },
+    cards[1],
+  ];
+  assert.equal(searchCards(withTr, "стаканчик")[0].id, "t-cup");
+  assert.equal(searchCards(withTr, "Стакан от кофе")[0].id, "t-cup");
+  assert.equal(searchCards(withTr, "қағаз")[0].id, "t-cup");
+});
+
 test("empty query returns nothing", () => {
   assert.deepEqual(searchCards(cards, "   "), []);
 });

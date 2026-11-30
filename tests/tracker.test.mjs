@@ -32,6 +32,13 @@ test("params cannot overwrite core fields", () => {
   assert.equal(JSON.parse(rec.data).part, "hacked");
 });
 
+test("context fields (like the UI language) are added to every record", () => {
+  const track = createTracker({ config: {}, send: () => {}, context: () => ({ lang: "kk" }) });
+  assert.equal(JSON.parse(track("wiki", "search", { query: "x" }).data).lang, "kk");
+  const broken = createTracker({ config: {}, send: () => {}, context: () => { throw new Error("x"); } });
+  assert.doesNotThrow(() => broken("site", "visit"));
+});
+
 test("tracker hands each record to send and never throws", () => {
   const sent = [];
   const track = createTracker({ config: {}, send: (r) => sent.push(r) });

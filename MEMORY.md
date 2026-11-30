@@ -75,11 +75,13 @@ Format: `YYYY-MM-DD — decision — why`.
 - 2026-11-30 — MVP stack: static HTML/CSS/ES modules in `public/` + Vercel functions in `api/`, no framework or build step — fastest path to a working, phone-friendly link in the Week 10 timeframe; nothing to install for teammates.
 - 2026-11-30 — Tracking goes to both GA4 and a Google Sheet (Apps Script) — GA for the presentation screenshots, the Sheet for exact per-card and per-event counts and raw search queries.
 - 2026-11-30 — Content lives in `public/data/*.json` and is gated by `npm run validate:release` — stops fake, past or uncited content from reaching the pilot.
+- 2026-11-30 — Added an EN / RU / KZ language switch and a light/dark theme toggle at the team's request, although the original MVP brief listed RU/KZ as out of scope. UI strings live in `public/js/i18n.js`; content translations sit in each record's `i18n` block with English fallback. Release requires RU and KZ for every wiki card and every advice band; events may stay untranslated. Choice is kept per browser (localStorage) and `?lang=ru|kk|kz` works for QR codes. Every tracking record includes `lang`.
+- 2026-11-30 — Kazakh dates are formatted by hand (`formatDate` in i18n.js) because many browsers lack Kazakh month names and print "2026 M11 30".
+- 2026-11-30 — RU and KZ strings were written by the AI assistant: a native speaker on the team should proofread `i18n.js` and card translations before the pilot.
 
 ## Open questions
 
 - Which AQI source is primary (IQAir vs. AirKaz vs. OpenWeatherMap) given free-tier limits and Almaty station coverage?
 - OpenAI vs. Gemini for the assistant (free-tier limits, Russian/Kazakh quality)?
 - How are Telegram/Instagram events collected: manual curation, public-channel parsing, or both? Check each platform's terms of service before automating.
-- Languages at launch (RU/EN/KZ)?
 - Which analytics approach satisfies the privacy requirement?

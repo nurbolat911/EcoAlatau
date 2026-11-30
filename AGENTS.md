@@ -18,7 +18,7 @@ Audience: Almaty students and youth (16–45). Pilot: 300–500 users on a unive
 - **$0 budget.** Free tiers only (Vercel / GitHub Pages, free API tiers). Do not add paid services or dependencies that need a paid plan.
 - **16-week course timeline.** Prefer the simplest thing that works. No speculative infrastructure.
 - **Digital aggregator only.** No user accounts or personal data collection unless the team decides otherwise; keep the privacy surface minimal.
-- **Local relevance.** Content is Almaty-specific. UI languages: Russian, Kazakh, English (Russian first, then English; Kazakh as content allows).
+- **Local relevance.** Content is Almaty-specific. The site has an EN / RU / KZ switch (English default) and a light/dark toggle. Any new UI text goes into all three languages in `public/js/i18n.js` (a test enforces matching keys); content translations go in the record's `i18n` block.
 
 ## Repository layout
 

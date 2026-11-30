@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateAdvice, validateConfig, validateEvents, validateWiki } from "../scripts/validate-data.mjs";
 
+const tr = { item: "fixture", bin: "fixture", instruction: "fixture" };
 const card = (n) => ({
   id: `card-${n}`, item: `Item ${n}`, bin: "bin", instruction: "fixture instruction",
   source: { title: "Fixture source", url: "https://example.com/a" }, last_checked: "2026-11-30",
+  i18n: { ru: tr, kk: tr },
 });
 const event = (n, start = "2026-12-20") => ({
   id: `event-${n}`, title: `Event ${n}`, date_start: start, location: "Fixture place", organizer: "Fixture org",
@@ -47,9 +49,25 @@ test("events need a source link and a verification date", () => {
   assert.ok(errs.some((x) => x.includes("verified_on")));
 });
 
+test("wiki release needs RU and KZ translations of item, bin and instruction", () => {
+  const cards = Array.from({ length: 15 }, (_, i) => card(i));
+  cards[0] = { ...cards[0], i18n: { ru: tr } };
+  const errs = validateWiki(cards, { release: true });
+  assert.ok(errs.some((e) => e.includes("i18n.kk.item")));
+  assert.deepEqual(validateWiki([cards[0]]), []); // fine outside release
+});
+
+test("translations must use ru/kk and known fields", () => {
+  assert.ok(validateWiki([{ ...card(1), i18n: { de: tr } }]).some((e) => e.includes('"de"')));
+  assert.ok(validateWiki([{ ...card(1), i18n: { ru: { colour: "x" } } }]).some((e) => e.includes("not a translatable")));
+  assert.ok(validateWiki([{ ...card(1), i18n: { ru: { aliases: "x" } } }]).some((e) => e.includes("aliases")));
+  assert.ok(validateEvents([{ ...event(1), i18n: { kk: { title: "" } } }], { now }).some((e) => e.includes("i18n.kk.title")));
+});
+
 test("advice release needs a source and tips for every band", () => {
   const tips = { good: ["a"], moderate: ["a"], usg: ["a"], unhealthy: ["a"], very_unhealthy: ["a"], hazardous: ["a"] };
-  const advice = { source: { title: "Fixture", url: "https://example.com" }, tips };
+  const advice = { source: { title: "Fixture", url: "https://example.com" }, tips, i18n: { ru: { tips }, kk: { tips } } };
+  assert.ok(validateAdvice({ ...advice, i18n: { ru: { tips } } }, { release: true }).some((e) => e.includes("i18n.kk")));
   assert.deepEqual(validateAdvice(advice, { release: true }), []);
   assert.ok(validateAdvice(null, { release: true }).length > 0);
   assert.deepEqual(validateAdvice(null), []);

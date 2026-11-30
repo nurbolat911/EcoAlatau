@@ -29,7 +29,16 @@ The Eco-Wiki is the project's authoritative "Wikipedia for Almaty sustainability
      "last_checked": "YYYY-MM-DD"
    }
    ```
-   Add aliases for the words students actually type; check `search_no_results` queries in the tracking Sheet for ideas. Run `npm run validate`.
+   Add aliases for the words students actually type; check `search_no_results` queries in the tracking Sheet for ideas.
+
+   Add Russian and Kazakh translations (required for release):
+   ```json
+   "i18n": {
+     "ru": { "item": "...", "aliases": ["..."], "bin": "...", "instruction": "...", "notes": "..." },
+     "kk": { "item": "...", "aliases": ["..."], "bin": "...", "instruction": "...", "notes": "..." }
+   }
+   ```
+   Translated aliases matter: search looks through every language at once. Keep the meaning identical to the English text; ask a native speaker to proofread. Run `npm run validate`.
 5. **Verify.** Every factual or regulatory claim must trace to a listed source. If you cannot find a source, leave the claim out or flag it for the Data Researcher instead of guessing.
 6. **Check integration.** Confirm the article renders, appears in search/navigation, and is something the AI assistant can reference.
 7. **Record** notable decisions or new open questions in MEMORY.md.

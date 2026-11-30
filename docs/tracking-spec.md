@@ -2,13 +2,15 @@
 
 Assignment 4 grades the prototype on whether every idea can be tested **separately** and the results are **visible in numbers**. Each part of the site therefore has its own question, its own events and its own metric. Never combine them into one "how do you like the site" score.
 
-All events go through `track(part, event, params)` and land in two places: Google Analytics (as `<part>_<event>`) and a Google Sheet (columns `ts | sid | part | event | data`). `sid` is a random anonymous id per browser. No accounts, no personal data.
+All events go through `track(part, event, params)` and land in two places: Google Analytics (as `<part>_<event>`) and a Google Sheet (columns `ts | sid | part | event | data`). `sid` is a random anonymous id per browser. No accounts, no personal data. Every record's `data` also carries `lang` (en/ru/kk), so any metric can be split by interface language.
 
 ## Events
 
 | Part | Event | When | `data` fields |
 |---|---|---|---|
-| site | `visit` | page load | `viewport` (mobile/desktop) |
+| site | `visit` | page load | `viewport` (mobile/desktop), `theme` (light/dark) |
+| site | `language_change` | EN / RU / KZ switch | `to` (en/ru/kk) |
+| site | `theme_change` | light/dark toggle | `to` (light/dark) |
 | site | `survey_click` | survey link clicked | |
 | wiki / air / events | `section_view` | section is 40% visible, once per page load | |
 | wiki | `search` | 0.8 s after typing stops, or on submit | `query`, `results` |
@@ -31,6 +33,7 @@ All events go through `track(part, event, params)` and land in two places: Googl
 | AI assistant | The assistant answers correctly and honestly | Correct answers on the fixed 20-question set; `helpful = yes` share | at least 16/20; at least 80% |
 | Whole site | People find it and use it | Unique `sid` with `visit` | 50-70 in 4 weeks (proposal target) |
 | Whole site | Satisfaction | Survey average | at least 4/5 |
+| Languages | Students want the site in Russian or Kazakh | Share of sessions whose records carry `lang` ru or kk; `language_change` counts | observe only (no threshold) |
 
 Thresholds are proposals taken from the project proposal and the Assignment 4 examples. The team confirms them in the pilot plan; change them in one place (this table) and in the deck.
 

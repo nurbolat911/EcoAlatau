@@ -86,9 +86,16 @@ function defaultSend(rec, config) {
   if (!hasGA && !hasSheet) console.debug("[track]", rec);
 }
 
-export function createTracker({ config = CONFIG, send = defaultSend } = {}) {
+// `context` adds fields to every record (e.g. the current UI language).
+export function createTracker({ config = CONFIG, send = defaultSend, context = () => ({}) } = {}) {
   return function track(part, event, params = {}) {
-    const rec = buildRecord(part, event, params);
+    let ctx = {};
+    try {
+      ctx = context() ?? {};
+    } catch {
+      /* ignore */
+    }
+    const rec = buildRecord(part, event, { ...ctx, ...params });
     try {
       send(rec, config);
     } catch {

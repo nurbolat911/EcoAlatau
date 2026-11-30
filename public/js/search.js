@@ -22,13 +22,17 @@ export function searchCards(cards, query) {
   const results = [];
 
   for (const card of cards) {
-    const names = [card.item, ...(card.aliases ?? [])].map(normalize);
+    // Search every language at once, so a Russian or Kazakh query finds the card whatever the UI language.
+    const translations = Object.values(card.i18n ?? {});
+    const names = [card.item, ...(card.aliases ?? []), ...translations.flatMap((tr) => [tr.item, ...(tr.aliases ?? [])])]
+      .filter(Boolean)
+      .map(normalize);
     let score = 0;
     if (names.includes(q)) score = 100;
     else if (names.some((n) => n.startsWith(q))) score = 80;
     else if (names.some((n) => n.includes(q))) score = 60;
     else {
-      const hay = normalize([...names, card.bin, card.instruction].join(" "));
+      const hay = normalize([...names, card.bin, card.instruction, ...translations.flatMap((tr) => [tr.bin, tr.instruction])].filter(Boolean).join(" "));
       if (tokens.every((t) => hay.includes(t))) score = 40;
     }
     if (score > 0) results.push({ card, score });

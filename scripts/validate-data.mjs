@@ -16,6 +16,31 @@ const isHttpUrl = (u) => {
 };
 const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const nonEmpty = (s) => typeof s === "string" && s.trim().length > 0;
+const TRANSLATION_LANGS = ["ru", "kk"];
+const isTipList = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(nonEmpty);
+
+// Optional translations: { i18n: { ru: { field: "..." }, kk: { ... } } }
+function validateI18n(obj, where, fields, arrayFields = []) {
+  if (obj?.i18n === undefined) return [];
+  if (typeof obj.i18n !== "object" || obj.i18n === null || Array.isArray(obj.i18n)) return [`${where}: i18n must be an object`];
+  const errors = [];
+  for (const [lang, tr] of Object.entries(obj.i18n)) {
+    if (!TRANSLATION_LANGS.includes(lang)) {
+      errors.push(`${where}: i18n language "${lang}" must be ru or kk`);
+      continue;
+    }
+    for (const [f, v] of Object.entries(tr ?? {})) {
+      if (arrayFields.includes(f)) {
+        if (!(Array.isArray(v) && v.every(nonEmpty))) errors.push(`${where}: i18n.${lang}.${f} must be an array of non-empty strings`);
+      } else if (fields.includes(f)) {
+        if (!nonEmpty(v)) errors.push(`${where}: i18n.${lang}.${f} must be non-empty`);
+      } else {
+        errors.push(`${where}: i18n.${lang}.${f} is not a translatable field`);
+      }
+    }
+  }
+  return errors;
+}
 
 export function validateWiki(cards, { release = false } = {}) {
   const errors = [];
@@ -36,6 +61,14 @@ export function validateWiki(cards, { release = false } = {}) {
       errors.push(`${where}: needs source.title and an http(s) source.url`);
     }
     if (!isDate(c?.last_checked)) errors.push(`${where}: last_checked must be YYYY-MM-DD`);
+    errors.push(...validateI18n(c, where, ["item", "bin", "instruction", "notes"], ["aliases"]));
+    if (release) {
+      for (const lang of TRANSLATION_LANGS) {
+        for (const f of ["item", "bin", "instruction"]) {
+          if (!nonEmpty(c?.i18n?.[lang]?.[f])) errors.push(`${where}: release needs i18n.${lang}.${f}`);
+        }
+      }
+    }
   });
   if (release && (cards.length < 15 || cards.length > 25)) {
     errors.push(`wiki: release needs 15-25 cards, found ${cards.length}`);
@@ -62,6 +95,7 @@ export function validateEvents(events, { release = false, now = new Date() } = {
     }
     if (!isHttpUrl(e?.source_url)) errors.push(`${where}: source_url must be an http(s) link to the original announcement`);
     if (!isDate(e?.verified_on)) errors.push(`${where}: verified_on must be YYYY-MM-DD (a human checked the source)`);
+    errors.push(...validateI18n(e, where, ["title", "location"]));
   });
   if (release) {
     const upcoming = upcomingEvents(events, now);
@@ -85,8 +119,22 @@ export function validateAdvice(advice, { release = false } = {}) {
     const tips = advice?.tips?.[band.id];
     if (tips === undefined) {
       if (release) errors.push(`advice: missing tips for "${band.id}"`);
-    } else if (!Array.isArray(tips) || tips.length < 1 || tips.length > 3 || !tips.every(nonEmpty)) {
+    } else if (!isTipList(tips)) {
       errors.push(`advice: "${band.id}" needs 1-3 non-empty tips`);
+    }
+  }
+  const i18n = advice?.i18n ?? {};
+  for (const lang of Object.keys(i18n)) {
+    if (!TRANSLATION_LANGS.includes(lang)) errors.push(`advice: i18n language "${lang}" must be ru or kk`);
+  }
+  for (const lang of TRANSLATION_LANGS) {
+    for (const band of AQI_BANDS) {
+      const tips = i18n?.[lang]?.tips?.[band.id];
+      if (tips === undefined) {
+        if (release) errors.push(`advice: release needs i18n.${lang}.tips.${band.id}`);
+      } else if (!isTipList(tips)) {
+        errors.push(`advice: i18n.${lang}.tips.${band.id} needs 1-3 non-empty tips`);
+      }
     }
   }
   return errors;

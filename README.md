@@ -31,10 +31,10 @@ MEMORY.md        Project context and decision log
 
 ## Getting started
 
-Requirements: Node.js 20+ and Python 3 (only for the local server).
+Requirements: Node.js 20+. No dependencies to install.
 
 ```bash
-npm run dev               # http://localhost:8080
+npm run dev               # http://localhost:8080 (site + /api/aqi)
 npm test                  # unit tests
 npm run validate          # check data files
 npm run validate:release  # everything required before the pilot
@@ -42,7 +42,9 @@ npm run validate:release  # everything required before the pilot
 
 Tracking setup: create a GA4 property and deploy [docs/tracking-apps-script.gs](docs/tracking-apps-script.gs) to a Google Sheet, then put both ids and the survey link into `public/js/config.js`. What is measured and why: [docs/tracking-spec.md](docs/tracking-spec.md).
 
-Secrets for the API functions go in Vercel environment variables (names in `.env.example`), never in the repo.
+Air quality works without any key (Open-Meteo model estimate). For station data, add a free `IQAIR_API_KEY` or `WAQI_TOKEN` to `.env` locally and to Vercel environment variables (names in `.env.example`). Never commit keys.
+
+Deploy: import the repo in Vercel; `vercel.json` sets the output to `public/` and runs `npm run validate` as the build.
 
 ## Team
 

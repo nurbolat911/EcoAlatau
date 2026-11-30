@@ -25,7 +25,8 @@ Audience: Almaty students and youth (16–45). Pilot: 300–500 users on a unive
 ```
 public/            Static site served as-is (no build step): index.html, styles.css, js/, data/
 public/data/       wiki.json, events.json, aqi-advice.json (content lives here, not in code)
-api/               Vercel serverless functions: aqi (cache + stale fallback), chat (AI proxy)
+api/               Vercel serverless functions: aqi.js (thin handler)
+lib/               Server-side logic used by api/ (aqi.mjs: provider chain, cache, stale fallback)
 scripts/           validate-data.mjs (structure check and release gate)
 tests/             node:test unit tests (*.test.mjs); fixtures are fake and never ship
 docs/              Proposal summary, tracking spec, Google Sheet Apps Script
@@ -34,7 +35,7 @@ AGENTS.md          This file
 MEMORY.md          Project context and decision log
 ```
 
-**Stack (decided for the MVP):** plain HTML/CSS/ES modules, no framework, no build step; Vercel free tier for hosting and `api/` functions. Commands: `npm run dev` (serve `public/` on :8080), `npm test`, `npm run validate`, `npm run validate:release` (must pass before the pilot: 15-25 wiki cards, 6-10 upcoming events, advice for every AQI band, tracking config set).
+**Stack (decided for the MVP):** plain HTML/CSS/ES modules, no framework, no build step; Vercel free tier for hosting and `api/` functions. Commands: `npm run dev` (site + `/api/aqi` on :8080), `npm test`, `npm run validate`, `npm run validate:release` (must pass before the pilot: 15-25 wiki cards, 6-10 upcoming events, advice for every AQI band, tracking config set).
 
 **MVP rule (Assignment 4):** every feature exists to answer one question and must be counted. All user actions go through `track(part, event, params)` in `public/js/tracker.js`; see [docs/tracking-spec.md](docs/tracking-spec.md). Do not add a feature without adding its events. Build DOM with `textContent`, never `innerHTML`, for anything that comes from data files.
 

@@ -1,0 +1,96 @@
+{
+  "source": {
+    "title": "US EPA / AirNow (2023): Air Quality Guide for Particle Pollution",
+    "url": "https://document.airnow.gov/air-quality-guide-for-particle-pollution.pdf"
+  },
+  "extra_sources": [
+    { "title": "AirNow: When Smoke is in the Air (N95, indoor air)", "url": "https://www.airnow.gov/wildfires/when-smoke-is-in-the-air/" }
+  ],
+  "tips": {
+    "good": ["It's a great day to be active outside."],
+    "moderate": [
+      "For most people it's a good day to be active outside.",
+      "If you are unusually sensitive to air pollution, make outdoor activities shorter and less intense, and watch for coughing or shortness of breath."
+    ],
+    "usg": [
+      "Sensitive groups (heart or lung disease including asthma, older adults, children and teenagers, pregnant women, outdoor workers): make outdoor activities shorter and less intense, and take more breaks.",
+      "People with asthma: follow your asthma action plan and keep quick-relief medicine handy.",
+      "Exercise away from busy roads."
+    ],
+    "unhealthy": [
+      "Sensitive groups: avoid long or intense outdoor activities; reschedule them or move them indoors.",
+      "Everyone else: reduce long or intense activities and take more breaks outside.",
+      "If you have to stay outside for long, an N95 respirator protects against fine particles; a cloth mask does not."
+    ],
+    "very_unhealthy": [
+      "Sensitive groups: avoid all physical activity outdoors.",
+      "Everyone else: avoid long or intense activities; consider moving them indoors.",
+      "Keep windows closed and run an air purifier if you have one; don't burn candles or smoke indoors."
+    ],
+    "hazardous": [
+      "Everyone: avoid all physical activity outdoors.",
+      "Sensitive groups: stay indoors and keep activity levels low.",
+      "Keep windows closed, run an air purifier, no candles or smoking indoors; wear an N95 respirator if you must go out."
+    ]
+  },
+  "i18n": {
+    "ru": {
+      "tips": {
+        "good": ["Отличный день для активности на улице."],
+        "moderate": [
+          "Для большинства людей это хороший день для прогулок и спорта на улице.",
+          "Если вы особенно чувствительны к загрязнению воздуха, сократите и облегчите нагрузку на улице и следите за кашлем или одышкой."
+        ],
+        "usg": [
+          "Чувствительным группам (болезни сердца или лёгких, включая астму, пожилые люди, дети и подростки, беременные, те, кто работает на улице): сократите и облегчите нагрузку на улице, делайте больше перерывов.",
+          "Людям с астмой: следуйте своему плану действий при астме и держите под рукой препарат быстрого действия.",
+          "Занимайтесь спортом подальше от оживлённых дорог."
+        ],
+        "unhealthy": [
+          "Чувствительным группам: избегайте долгой или интенсивной нагрузки на улице; перенесите занятия или проведите их в помещении.",
+          "Всем остальным: сократите долгую или интенсивную нагрузку и чаще отдыхайте на улице.",
+          "Если нужно долго быть на улице, респиратор N95 защищает от мелких частиц, а тканевая маска — нет."
+        ],
+        "very_unhealthy": [
+          "Чувствительным группам: избегайте любой физической активности на улице.",
+          "Всем остальным: избегайте долгой или интенсивной нагрузки, по возможности перенесите её в помещение.",
+          "Держите окна закрытыми и включите очиститель воздуха, если он есть; не жгите свечи и не курите в помещении."
+        ],
+        "hazardous": [
+          "Всем: избегайте любой физической активности на улице.",
+          "Чувствительным группам: оставайтесь в помещении и снизьте активность.",
+          "Окна закрыты, очиститель воздуха включён, без свечей и курения; если нужно выйти, наденьте респиратор N95."
+        ]
+      }
+    },
+    "kk": {
+      "tips": {
+        "good": ["Далада белсенді болуға тамаша күн."],
+        "moderate": [
+          "Көпшілік үшін далада серуендеуге және спортқа жақсы күн.",
+          "Ауаның ластануына ерекше сезімтал болсаңыз, далада жүктемені қысқартып, жеңілдетіңіз және жөтел мен ентігуді бақылаңыз."
+        ],
+        "usg": [
+          "Сезімтал топтарға (жүрек не өкпе аурулары, соның ішінде демікпе, егде адамдар, балалар мен жасөспірімдер, жүкті әйелдер, далада жұмыс істейтіндер): далада жүктемені қысқартып, жеңілдетіңіз, жиірек демалыңыз.",
+          "Демікпесі барларға: демікпе кезіндегі іс-әрекет жоспарын ұстаныңыз және жылдам әсер ететін дәріні жаныңызда ұстаңыз.",
+          "Спортпен көлігі көп жолдардан алыс жерде айналысыңыз."
+        ],
+        "unhealthy": [
+          "Сезімтал топтарға: далада ұзақ не қарқынды жүктемеден аулақ болыңыз; оны кейінге қалдырыңыз немесе үй ішіне ауыстырыңыз.",
+          "Басқаларға: ұзақ не қарқынды жүктемені азайтып, далада жиірек демалыңыз.",
+          "Далада ұзақ болу керек болса, N95 респираторы ұсақ бөлшектерден қорғайды, ал мата маска қорғамайды."
+        ],
+        "very_unhealthy": [
+          "Сезімтал топтарға: далада кез келген дене белсенділігінен аулақ болыңыз.",
+          "Басқаларға: ұзақ не қарқынды жүктемеден аулақ болыңыз, мүмкін болса үй ішіне ауыстырыңыз.",
+          "Терезелерді жабық ұстаңыз, ауа тазартқыш болса қосыңыз; үй ішінде шам жақпаңыз және темекі шекпеңіз."
+        ],
+        "hazardous": [
+          "Барлығына: далада кез келген дене белсенділігінен аулақ болыңыз.",
+          "Сезімтал топтарға: үй ішінде болып, белсенділікті төмендетіңіз.",
+          "Терезелер жабық, ауа тазартқыш қосулы, шам мен темекісіз; далаға шығу керек болса, N95 респираторын киіңіз."
+        ]
+      }
+    }
+  }
+}

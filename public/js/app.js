@@ -269,7 +269,13 @@ function renderAir() {
   }
 
   const when = formatWhen(data.fetchedAt);
-  const updated = tr("air_updated", { time: when }) + (data.source ? ` · ${tr("air_source", { source: data.source })}` : "");
+  const updated = h(
+    "p",
+    { class: "muted small" },
+    tr("air_updated", { time: when }),
+    data.source ? ` · ${tr("source")}: ` : null,
+    data.source ? (data.sourceUrl ? h("a", { href: safeUrl(data.sourceUrl), target: "_blank", rel: "noopener noreferrer" }, data.source) : data.source) : null,
+  );
   const out = [
     h(
       "div",
@@ -278,7 +284,7 @@ function renderAir() {
       h("span", { class: "aqi-label" }, h("span", { class: "aqi-dot", "aria-hidden": "true" }), `AQI · ${tr(`band_${band.id}`)}`),
     ),
     data.pm25 != null ? h("p", { class: "muted" }, tr("pm25", { v: data.pm25 })) : null,
-    h("p", { class: "muted small" }, updated),
+    updated,
     airState === "stale" ? h("p", { class: "notice" }, tr("air_stale", { time: when })) : null,
   ];
 
@@ -294,7 +300,15 @@ function renderAir() {
         { class: "card-body" },
         h("ul", {}, tips.map((tip) => h("li", {}, tip))),
         advice.source
-          ? h("p", { class: "muted small" }, `${tr("source")}: `, h("a", { href: safeUrl(advice.source.url), target: "_blank", rel: "noopener noreferrer" }, advice.source.title))
+          ? h(
+              "p",
+              { class: "muted small" },
+              `${tr("source")}: `,
+              [advice.source, ...(advice.extra_sources ?? [])].flatMap((s, i) => [
+                i ? "; " : null,
+                h("a", { href: safeUrl(s.url), target: "_blank", rel: "noopener noreferrer" }, s.title),
+              ]),
+            )
           : null,
       ),
     );

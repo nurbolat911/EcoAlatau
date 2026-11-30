@@ -12,12 +12,13 @@ The widget shows current PM2.5 / AQI for Almaty plus an actionable recommendatio
 - The browser (`public/js/air.js`) calls **our own** function `api/aqi` (`/api/aqi`), never the provider directly. Provider keys stay server-side in Vercel env vars.
 - Client fallback already exists: `loadAqi()` caches the last good reading in localStorage and returns `state: "stale"` on failure. The function should also cache server-side so a provider outage does not blank the widget for new visitors.
 - Advice text lives in `public/data/aqi-advice.json`: `{ "source": {"title","url"}, "tips": { "<band id>": ["tip", ...] } }`, 1-3 tips per band, band ids from `AQI_BANDS` in `air.js`.
-- The route fetches from the configured provider (IQAir, AirKaz/Kazhydromet, or OpenWeatherMap), normalises the result, and caches it.
-- Normalised shape:
+- `api/aqi.js` is a thin handler; the logic is in `lib/aqi.mjs` (`createAqiService`). Providers are tried in order: IQAir (`IQAIR_API_KEY`), WAQI (`WAQI_TOKEN`), Open-Meteo (no key, CAMS model estimate). Add a provider by writing a `parseX(json)` function and adding it to `providers()`, with a fixture test in `tests/aqi-api.test.mjs`.
+- Normalised shape (the category is computed on the client by `aqiBand()`):
   ```json
-  { "pm25": 0, "aqi": 0, "category": "good|moderate|usg|unhealthy|very_unhealthy|hazardous",
-    "station": "", "source": "", "fetchedAt": "ISO-8601", "stale": false }
+  { "aqi": 0, "pm25": 0, "station": "", "source": "", "sourceUrl": "", "fetchedAt": "ISO-8601", "stale": false }
   ```
+  `pm25` is optional and must be a concentration in µg/m³ (WAQI's `iaqi.pm25` is an index, so it is not used).
+- Run it locally with `npm run dev` (serves the site and `/api/aqi`).
 
 ## Rules
 

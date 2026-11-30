@@ -115,6 +115,10 @@ export function validateAdvice(advice, { release = false } = {}) {
   if (!nonEmpty(advice?.source?.title) || !isHttpUrl(advice?.source?.url)) {
     errors.push("advice: needs source.title and an http(s) source.url");
   }
+  if (advice?.extra_sources !== undefined) {
+    const ok = Array.isArray(advice.extra_sources) && advice.extra_sources.every((s) => nonEmpty(s?.title) && isHttpUrl(s?.url));
+    if (!ok) errors.push("advice: extra_sources must be a list of { title, http(s) url }");
+  }
   for (const band of AQI_BANDS) {
     const tips = advice?.tips?.[band.id];
     if (tips === undefined) {

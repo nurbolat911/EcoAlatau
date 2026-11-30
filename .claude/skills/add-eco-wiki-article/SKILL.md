@@ -1,0 +1,43 @@
+---
+name: add-eco-wiki-article
+description: Add or update an Eco-Wiki article for EcoAlatau (waste sorting guides, local regulations, Almaty ecology facts). Use when asked to write, edit, translate or review wiki content, or to add a new sorting/recycling topic.
+---
+
+# Add or update an Eco-Wiki article
+
+The Eco-Wiki is the project's authoritative "Wikipedia for Almaty sustainability". Accuracy and local relevance matter more than volume.
+
+## Steps
+
+1. **Check for an existing article.** Search the content directory for the topic first; update instead of duplicating.
+2. **Gather sources.** Use official or credible sources (city/government pages, Kazhydromet, recycling operators, academic or NGO reports, reliable news). Record each source's title, publisher, URL and access date.
+3. **Write the article** in plain, short language aimed at a student reader:
+   - Title and a one-sentence summary ("what to do").
+   - Steps or a do/don't list first; background after.
+   - Almaty-specific details (where to take items, which containers, relevant local rules) — mark anything uncertain.
+   - Related articles and, if relevant, a link to current events or the AQI widget.
+4. **Add front matter** to the file:
+   ```yaml
+   title:
+   slug:
+   language: ru | en | kk
+   category: sorting | air-quality | regulations | nature | community
+   summary:
+   sources:
+     - title:
+       publisher:
+       url:
+       accessed: YYYY-MM-DD
+   last_reviewed: YYYY-MM-DD
+   reviewer:
+   ```
+5. **Verify.** Every factual or regulatory claim must trace to a listed source. If you cannot find a source, leave the claim out or flag it for the Data Researcher instead of guessing.
+6. **Check integration.** Confirm the article renders, appears in search/navigation, and is something the AI assistant can reference.
+7. **Record** notable decisions or new open questions in MEMORY.md.
+
+## Rules
+
+- Do not invent facts, statistics, addresses or phone numbers.
+- No medical claims beyond standard, sourced health guidance.
+- Translations must preserve meaning; mark machine-translated drafts for human review.
+- Content goes through review by the Data Researcher (facts) and Project Leader before it is marked reviewed.

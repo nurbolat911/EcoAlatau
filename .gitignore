@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+dist/
+build/
+out/
+.vercel/
+
+# Logs and tooling
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Python (if scripts are written in Python)
+__pycache__/
+.venv/
+
+# Local Claude settings
+.claude/settings.local.json

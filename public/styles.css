@@ -115,11 +115,8 @@ details.card summary { cursor: pointer; display: flex; justify-content: space-be
 .msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-fg); }
 .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
 .msg .btn.small { margin-top: 4px; }
-.chat-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-.chat-chips.inline { flex-wrap: wrap; overflow: visible; }
-.chip { flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); font: inherit; font-size: 0.85rem; cursor: pointer; }
-.chat-form { display: flex; gap: 8px; }
-.chat-form input { flex: 1; min-width: 0; padding: 10px; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.chat-questions { display: flex; flex-wrap: wrap; gap: 6px; max-height: 40%; overflow-y: auto; }
+.chip { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
 .chat-note { margin: 0; }
 footer { padding-bottom: 88px; border-top: 1px solid var(--line); padding-top: 16px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

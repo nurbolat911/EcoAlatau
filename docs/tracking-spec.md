@@ -21,7 +21,7 @@ All events go through `track(part, event, params)` and land in two places: Googl
 | air | `advice_open` | "What should I do?" expanded | `band` |
 | events | `click_organizer` | "Go to organizer" clicked | `event_id`, `platform` |
 | chat | `open` | chat panel opened | |
-| chat | `question` | question sent | `query`, `answer` (found/multiple/not_found/air/events/help), `card_id`, `via` (typed/chip/related) |
+| chat | `question` | a ready question tapped | `question_id`, `answer` (card:&lt;id&gt; / air / events) |
 | chat | `feedback` | 👍 / 👎 on an answer | `helpful` (yes/no), `answer`, `card_id` |
 | chat | `open_card` | "Open the card" in a chat answer | `card_id` (also logs `wiki card_open` with `from: chat`) |
 
@@ -33,7 +33,7 @@ All events go through `track(part, event, params)` and land in two places: Googl
 | Eco-Wiki | The guide covers what students actually ask | Distinct `search_no_results` queries (becomes the backlog of new cards) | falling week over week |
 | Air quality | Students read the advice, not just the number | Sessions with `advice_open` / sessions with `air section_view` | team to set after the first 2 days |
 | Events | Students go from the feed to organizers | Unique `sid` with `click_organizer` | 20-30 users (proposal target) |
-| Chat assistant | Students prefer asking in a chat over searching, and the answers help | Share of sessions with `chat question`; share of questions answered (`answer` not `not_found`); `helpful = yes` share; correct answers on the fixed question set (`docs/chat-test-questions.json`) | at least 16/20 correct; at least 80% helpful |
+| Chat assistant | Students use a chat with ready questions, and the answers help | Share of sessions with `chat question`; most-tapped questions; `helpful = yes` share | at least 80% helpful |
 | Whole site | People find it and use it | Unique `sid` with `visit` | 50-70 in 4 weeks (proposal target) |
 | Whole site | Satisfaction | Survey average | at least 4/5 |
 | Languages | Students want the site in Russian or Kazakh | Share of sessions whose records carry `lang` ru or kk; `language_change` counts | observe only (no threshold) |

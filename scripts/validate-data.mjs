@@ -144,6 +144,28 @@ export function validateAdvice(advice, { release = false } = {}) {
   return errors;
 }
 
+// Ready-made chat questions: text in all three languages; the answer is a wiki card, "air" or "events".
+export function validateChatQuestions(questions, cards = []) {
+  if (questions === null) return [];
+  if (!Array.isArray(questions)) return ["chat-questions.json must be an array"];
+  const errors = [];
+  const ids = new Set();
+  const cardIds = new Set((Array.isArray(cards) ? cards : []).map((c) => c?.id));
+  questions.forEach((q, i) => {
+    const where = `chat[${i}]${q?.id ? ` (${q.id})` : ""}`;
+    if (!nonEmpty(q?.id) || !/^[a-z0-9-]+$/.test(q.id)) errors.push(`${where}: id must be kebab-case`);
+    else if (ids.has(q.id)) errors.push(`${where}: duplicate id`);
+    else ids.add(q.id);
+    for (const lang of ["en", ...TRANSLATION_LANGS]) {
+      if (!nonEmpty(q?.q?.[lang])) errors.push(`${where}: missing q.${lang}`);
+    }
+    const a = q?.answer;
+    const ok = a === "air" || a === "events" || (typeof a === "string" && a.startsWith("card:") && cardIds.has(a.slice(5)));
+    if (!ok) errors.push(`${where}: answer must be "air", "events" or "card:<existing wiki id>"`);
+  });
+  return errors;
+}
+
 export function validateConfig(config, { release = false } = {}) {
   if (!release) return [];
   const errors = [];
@@ -165,8 +187,10 @@ async function readJson(file, { optional = false } = {}) {
 async function main() {
   const release = process.argv.includes("--release");
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data");
+  const wiki = await readJson(path.join(dir, "wiki.json"));
   const errors = [
-    ...validateWiki(await readJson(path.join(dir, "wiki.json")), { release }),
+    ...validateWiki(wiki, { release }),
+    ...validateChatQuestions(await readJson(path.join(dir, "chat-questions.json"), { optional: true }), wiki),
     ...validateEvents(await readJson(path.join(dir, "events.json")), { release }),
     ...validateAdvice(await readJson(path.join(dir, "aqi-advice.json"), { optional: true }), { release }),
     ...validateConfig(CONFIG, { release }),

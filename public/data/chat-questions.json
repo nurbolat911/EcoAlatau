@@ -1,0 +1,42 @@
+[
+  {
+    "id": "coffee-cup",
+    "answer": "card:paper-cup",
+    "q": { "en": "Where does a coffee cup go?", "ru": "Куда выбросить стаканчик от кофе?", "kk": "Кофе стақанын қайда тастаймын?" }
+  },
+  {
+    "id": "batteries",
+    "answer": "card:batteries",
+    "q": { "en": "Where can I hand in batteries?", "ru": "Куда сдать батарейки?", "kk": "Батарейкаларды қайда өткізуге болады?" }
+  },
+  {
+    "id": "plastic-bottle",
+    "answer": "card:plastic-bottle",
+    "q": { "en": "Where do plastic bottles go?", "ru": "Куда девать пластиковые бутылки?", "kk": "Пластик бөтелкелерді қайда тастаймын?" }
+  },
+  {
+    "id": "medicines",
+    "answer": "card:expired-medicines",
+    "q": { "en": "What do I do with expired medicine?", "ru": "Что делать с просроченными лекарствами?", "kk": "Мерзімі өткен дәрілерді не істеймін?" }
+  },
+  {
+    "id": "clothes",
+    "answer": "card:old-clothes",
+    "q": { "en": "Where can I give old clothes?", "ru": "Куда сдать старую одежду?", "kk": "Ескі киімді қайда өткізуге болады?" }
+  },
+  {
+    "id": "thermometer",
+    "answer": "card:mercury-thermometer",
+    "q": { "en": "What about a broken thermometer?", "ru": "Что делать с разбитым градусником?", "kk": "Сынған термометрді не істеймін?" }
+  },
+  {
+    "id": "air",
+    "answer": "air",
+    "q": { "en": "Is the air OK today?", "ru": "Какой сегодня воздух?", "kk": "Бүгін ауа қандай?" }
+  },
+  {
+    "id": "events",
+    "answer": "events",
+    "q": { "en": "Any eco-events soon?", "ru": "Есть ли скоро эко-события?", "kk": "Жақында экоіс-шаралар бар ма?" }
+  }
+]

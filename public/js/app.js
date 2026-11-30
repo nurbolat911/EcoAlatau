@@ -4,7 +4,6 @@ import { searchCards } from "./search.js";
 import { upcomingEvents } from "./events.js";
 import { aqiBand, loadAqi } from "./air.js";
 import { LANGS, LANG_LABELS, formatDate, pick, resolveLang, t } from "./i18n.js";
-import { answer as chatAnswer } from "./chat.js";
 
 // ---------- helpers ----------
 // DOM is built with textContent only (never innerHTML) so data files cannot inject markup.
@@ -383,30 +382,16 @@ async function loadEvents() {
 }
 
 // ---------- Chat assistant ----------
-// Rule-based (see chat.js): answers only from the guide. Messages are stored as data and re-rendered,
-// so switching language translates the whole conversation.
-const chat = { open: false, messages: [], rated: new Set(), seq: 0 };
+// Answers a fixed list of ready questions (public/data/chat-questions.json). No AI, no free text.
+// Messages are stored as data and re-rendered, so switching language translates the whole conversation.
+const chat = { open: false, messages: [], rated: new Set(), seq: 0, questions: [] };
 
 function setupChat() {
-  chat.fab = h("button", { type: "button", class: "chat-fab", "aria-haspopup": "dialog", onclick: () => toggleChat(true) });
+  chat.fab = h("button", { type: "button", class: "chat-fab", "aria-haspopup": "dialog", hidden: true, onclick: () => toggleChat(true) });
   chat.title = h("strong", { id: "chat-title" });
   chat.closeBtn = h("button", { type: "button", class: "icon-btn", onclick: () => toggleChat(false) }, "×");
   chat.log = h("div", { class: "chat-log", "aria-live": "polite" });
-  chat.chips = h("div", { class: "chat-chips" });
-  chat.input = h("input", { type: "text", autocomplete: "off", maxlength: "200", id: "chat-q" });
-  chat.send = h("button", { type: "submit", class: "btn primary small" });
-  const form = h(
-    "form",
-    {
-      class: "chat-form",
-      onsubmit: (e) => {
-        e.preventDefault();
-        ask(chat.input.value, "typed");
-      },
-    },
-    chat.input,
-    chat.send,
-  );
+  chat.chips = h("div", { class: "chat-questions" });
   chat.note = h("p", { class: "muted small chat-note" });
   chat.panel = h(
     "div",
@@ -414,13 +399,22 @@ function setupChat() {
     h("div", { class: "chat-head" }, chat.title, chat.closeBtn),
     chat.log,
     chat.chips,
-    form,
     chat.note,
   );
   document.body.append(chat.fab, chat.panel);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && chat.open) toggleChat(false);
   });
+}
+
+async function loadChat() {
+  try {
+    chat.questions = await fetchJson("data/chat-questions.json");
+    chat.fab.hidden = !chat.questions.length;
+  } catch {
+    chat.fab.hidden = true; // no questions, no chat button
+  }
+  renderChat();
 }
 
 function toggleChat(open) {
@@ -431,19 +425,17 @@ function toggleChat(open) {
     track("chat", "open");
     if (!chat.messages.length) chat.messages.push({ id: ++chat.seq, from: "bot", kind: "help", cardIds: [] });
     renderChat();
-    chat.input.focus();
+    chat.chips.querySelector("button")?.focus();
   } else {
     chat.fab.focus();
   }
 }
 
-function ask(text, via) {
-  const q = String(text ?? "").trim().slice(0, 200);
-  if (!q) return;
-  const res = chatAnswer(state.cards ?? [], q);
-  chat.messages.push({ id: ++chat.seq, from: "user", text: q }, { id: ++chat.seq, from: "bot", kind: res.kind, cardIds: res.cards.map((c) => c.id) });
-  track("chat", "question", { query: q, answer: res.kind, card_id: res.cards[0]?.id, via });
-  chat.input.value = "";
+function ask(question) {
+  const [kind, cardId] = question.answer.split(":");
+  const bot = { id: ++chat.seq, from: "bot", kind: kind === "card" ? "found" : kind, cardIds: cardId ? [cardId] : [] };
+  chat.messages.push({ id: ++chat.seq, from: "user", qid: question.id }, bot);
+  track("chat", "question", { question_id: question.id, answer: question.answer });
   renderChat();
 }
 
@@ -466,14 +458,6 @@ function jumpTo(sectionId) {
 
 function chatSource(c) {
   return h("p", { class: "muted small" }, `${tr("source")}: `, h("a", { href: safeUrl(c.source.url), target: "_blank", rel: "noopener noreferrer" }, c.source.title));
-}
-
-function relatedChips(cards) {
-  return h(
-    "div",
-    { class: "chat-chips inline" },
-    cards.map((c) => h("button", { type: "button", class: "chip", onclick: () => ask(pick(c, "item", state.lang), "related") }, pick(c, "item", state.lang))),
-  );
 }
 
 function feedbackRow(m, card) {
@@ -502,11 +486,8 @@ function botBubble(m) {
       h("p", {}, pick(c, "instruction", state.lang)),
       chatSource(c),
       h("button", { type: "button", class: "btn small", onclick: () => { track("chat", "open_card", { card_id: c.id }); openWikiCard(c.id); } }, tr("chat_open_card")),
+      feedbackRow(m, c),
     );
-    if (cards.length > 1) out.push(h("p", { class: "muted small" }, tr("chat_also")), relatedChips(cards.slice(1)));
-    out.push(feedbackRow(m, c));
-  } else if (m.kind === "multiple" && cards.length) {
-    out.push(h("p", {}, tr("chat_multiple")), relatedChips(cards), feedbackRow(m, null));
   } else if (m.kind === "air") {
     const data = state.air?.data;
     const band = data ? aqiBand(data.aqi) : null;
@@ -521,27 +502,28 @@ function botBubble(m) {
     const n = upcomingEvents(state.events ?? []).length;
     out.push(h("p", {}, n ? tr("chat_events", { n }) : tr("chat_events_none")));
     if (n) out.push(h("button", { type: "button", class: "btn small", onclick: () => jumpTo("events") }, tr("chat_show_events")));
-  } else if (m.kind === "help") {
-    out.push(h("p", {}, tr("chat_hello")));
   } else {
-    out.push(h("p", {}, tr("chat_not_found")));
+    out.push(h("p", {}, tr("chat_hello")));
   }
   return h("div", { class: "msg bot" }, out);
 }
+
+const questionText = (q) => q.q?.[state.lang] || q.q?.en || q.id;
 
 function renderChat() {
   if (!chat.fab) return;
   chat.fab.textContent = tr("chat_fab");
   chat.title.textContent = tr("chat_title");
   chat.closeBtn.setAttribute("aria-label", tr("chat_close"));
-  chat.input.placeholder = tr("chat_placeholder");
-  chat.input.setAttribute("aria-label", tr("chat_placeholder"));
-  chat.send.textContent = tr("chat_send");
   chat.note.textContent = tr("chat_note");
-  chat.chips.replaceChildren(
-    ...["chip_1", "chip_2", "chip_3", "chip_4"].map((k) => h("button", { type: "button", class: "chip", onclick: () => ask(tr(k), "chip") }, tr(k))),
+  chat.chips.replaceChildren(...chat.questions.map((q) => h("button", { type: "button", class: "chip", onclick: () => ask(q) }, questionText(q))));
+  chat.log.replaceChildren(
+    ...chat.messages.map((m) => {
+      if (m.from === "bot") return botBubble(m);
+      const q = chat.questions.find((x) => x.id === m.qid);
+      return h("div", { class: "msg user" }, q ? questionText(q) : "");
+    }),
   );
-  chat.log.replaceChildren(...chat.messages.map((m) => (m.from === "user" ? h("div", { class: "msg user" }, m.text) : botBubble(m))));
   chat.log.scrollTop = chat.log.scrollHeight;
 }
 
@@ -589,3 +571,4 @@ initSectionViews();
 loadWiki();
 loadAir();
 loadEvents();
+loadChat();

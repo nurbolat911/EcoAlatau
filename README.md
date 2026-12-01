@@ -16,13 +16,7 @@ Almaty residents want to act on waste and air pollution, but the information is 
 
 ## Status
 
-MVP in progress for Assignment 4. The site skeleton and tracking work; content, the AQI API, the AI assistant and the tracking config are still to come. `npm run validate:release` lists what is missing.
-
-## Assignment 4 materials
-
-- Pilot plan deck: [docs/EcoAlatau-pilot-plan.pptx](docs/EcoAlatau-pilot-plan.pptx) (text source: [docs/pilot-plan.md](docs/pilot-plan.md))
-- What is measured: [docs/tracking-spec.md](docs/tracking-spec.md)
-- Phone screenshots: [docs/assets/screens/](docs/assets/screens/)
+MVP prototype for Assignment 4 is live (see the link above). Still to fill in by the team: real upcoming events, and the Google Analytics ID, Google Sheet and survey link in `public/js/config.js`. `npm run validate:release` lists exactly what is missing. What the site measures: [docs/tracking-spec.md](docs/tracking-spec.md).
 
 ## Repository layout
 
